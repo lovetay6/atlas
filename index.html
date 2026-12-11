@@ -5854,7 +5854,7 @@ button.ts-kpi-tile:hover{border-color:#2563EB;background:#EFF6FF;transform:trans
     tripPaceMode = (mode === 'relaxed' || mode === 'rush') ? mode : 'normal';
     syncTripUrlAndHeader();
     renderTripStage();
-    const nm = tripPaceMode === 'relaxed' ? '🐢 轻松慢游（09:00出发·更充裕缓冲）' : (tripPaceMode === 'rush' ? '⚡ 暴走打卡（07:30出发·多排精选站）' : '⚖️ 标准舒适节奏');
+    const nm = tripPaceMode === 'relaxed' ? '🐢 轻松慢逛（更宽裕留白与缓冲）' : (tripPaceMode === 'rush' ? '⚡ 暴走紧凑（高效打卡早收工）' : '⚖️ 标准均衡节奏');
     showTsToast('已切换为：' + nm);
   };
 
@@ -6474,11 +6474,11 @@ button.ts-kpi-tile:hover{border-color:#2563EB;background:#EFF6FF;transform:trans
       modeIco = '🚶';
       modeLbl = `步行约 ${rideMin}分即达`;
       bufLbl = toNode.kind === 'meal' ? `含 ${bufMin}分 等位/找店余量` : `含 ${bufMin}分 漫步缓冲`;
-    } else if (fromNode && toNode && fromNode.ringLoop && toNode.ringLoop && km <= 3.8) {
-      rideMin = Math.max(6, Math.round(km * 5.2 + 4));
-      bufMin = 4;
+    } else if (toNode && toNode.ringLoop && km <= 3.8 && (fromNode && (fromNode.ringLoop || fromNode.kind === 'meal' || fromNode.kind === 'hotel'))) {
+      rideMin = Math.max(5, Math.round(km * 4.5 + 3));
+      bufMin = 3;
       modeIco = km <= 1.15 ? '🚶' : '🚌';
-      modeLbl = km <= 1.15 ? `沿湖步行约 ${rideMin}分` : `环湖观光车/漫步约 ${rideMin}分`;
+      modeLbl = km <= 1.15 ? `沿湖步行约 ${rideMin}分` : `环湖观光车/步行约 ${rideMin}分`;
       bufLbl = `含 ${bufMin}分 沿湖机动`;
     } else if (fromMtn && toMtn && km <= 4.5) {
       rideMin = Math.max(10, Math.round(km * 15 + 5));
@@ -6579,10 +6579,10 @@ button.ts-kpi-tile:hover{border-color:#2563EB;background:#EFF6FF;transform:trans
     const skippedToday = isRainOn ? [] : rawSpots.filter(s => skippedSet.has(Number(s.seq)));
     const activeRawSpots = isRainOn ? rawSpots : rawSpots.filter(s => !skippedSet.has(Number(s.seq)));
     const paceCfg = tripPaceMode === 'relaxed'
-      ? { startDelta: 50, hotelRest: 35, playScale: 1.20, ringPlayScale: 1.05, bufScale: 1.25, mealDur: 60, endCutoff: 18 * 60 + 20, label: '轻松慢逛' }
+      ? { startDelta: 50, hotelRest: 35, playScale: 1.18, ringPlayScale: 0.72, bufScale: 1.05, mealDur: 55, endCutoff: 18 * 60 + 20, label: '轻松慢逛' }
       : (tripPaceMode === 'rush'
-          ? { startDelta: -30, hotelRest: 15, playScale: 0.72, ringPlayScale: 0.52, bufScale: 0.75, mealDur: 36, endCutoff: 19 * 60 + 30, label: '暴走紧凑' }
-          : { startDelta: 0, hotelRest: 25, playScale: 1.0, ringPlayScale: 0.78, bufScale: 1.0, mealDur: 48, endCutoff: 18 * 60 + 50, label: '标准均衡' });
+          ? { startDelta: -30, hotelRest: 15, playScale: 0.74, ringPlayScale: 0.45, bufScale: 0.75, mealDur: 35, endCutoff: 19 * 60 + 30, label: '暴走紧凑' }
+          : { startDelta: 0, hotelRest: 25, playScale: 1.0, ringPlayScale: 0.58, bufScale: 0.90, mealDur: 45, endCutoff: 18 * 60 + 50, label: '标准均衡' });
     const dayHotels = getDayHotels(g, dIdx, nights);
     const startHotel = dayHotels.startHotel || baseHotel || { idx: 0, name: `${g.title}核心大本营`, short: `${g.title}大本营`, lat: g.center[0], lng: g.center[1], price: '¥380/晚', metro: '核心地铁商圈' };
     const endHotel = dayHotels.endHotel;
