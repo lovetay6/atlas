@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#1D4ED8">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="stylesheet" href="./leaflet.css">
-<link rel="stylesheet" href="./atlas-v11.css?v=15.0">
+<link rel="stylesheet" href="./atlas-v11.css?v=15.1">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{width:100%;height:100%;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;background:#E8F1FA;color:#0F172A}
@@ -6087,7 +6087,7 @@ button.ts-kpi-tile:hover{border-color:#2563EB;background:#EFF6FF;transform:trans
       targetIdx = allZones.length;
       window.ATLAS_V11.addCustomHotel(g.key, {
         name: item.name,
-        short: item.name.replace(/酒店|宾馆|度假|（.*?）|\(.*?\)/g, '').slice(0, 7) || item.name.slice(0, 7),
+        short: item.name.split('/')[0].replace(/酒店|宾馆|度假|（.*?）|\(.*?\)/g, '').trim().slice(0, 7) || item.name.slice(0, 7),
         tag: item.tier || '口碑优选',
         zone: item.zone || g.title,
         price: `约¥${item.rate}/晚`,
@@ -6218,12 +6218,12 @@ button.ts-kpi-tile:hover{border-color:#2563EB;background:#EFF6FF;transform:trans
     const map = window.ATLAS_V11.setActualBudgetItem(tk, fieldKey, rawVal);
     // Live update totals & diff badges in-place without losing input focus!
     const catKeys = ['rail', 'hotel', 'food', 'ticket', 'transit'];
-    let actSum = 0, hasAny = false;
+    let actSum = 0, planMatchedSum = 0, enteredCnt = 0;
     catKeys.forEach(k => {
-      if (k in map) { actSum += Number(map[k] || 0); hasAny = true; }
       const diffEl = document.getElementById(`v15-diff-${k}`);
+      const pv = diffEl ? Number(diffEl.dataset.plan || 0) : 0;
+      if (k in map) { actSum += Number(map[k] || 0); planMatchedSum += pv; enteredCnt++; }
       if (diffEl) {
-        const pv = Number(diffEl.dataset.plan || 0);
         if (!(k in map)) {
           diffEl.className = 'v15-diff-tag even';
           diffEl.textContent = '未录入';
@@ -6255,24 +6255,24 @@ button.ts-kpi-tile:hover{border-color:#2563EB;background:#EFF6FF;transform:trans
     const deltaBox = document.getElementById('v15-delta-box');
     const deltaV = document.getElementById('v15-delta-v');
     const deltaS = document.getElementById('v15-delta-s');
-    const planTot = Number((DATA.budget && DATA.budget.groupTot) || 0);
-    if (planTotEl) planTotEl.textContent = hasAny ? `¥${actSum.toLocaleString()}` : '¥0';
-    if (actPpEl) actPpEl.textContent = hasAny ? `人均 ¥${Math.round(actSum / Math.max(1, tripState.people)).toLocaleString()}` : '在下方录入实际花销';
+    if (planTotEl) planTotEl.textContent = enteredCnt ? `¥${actSum.toLocaleString()}` : '¥0';
+    if (actPpEl) actPpEl.textContent = enteredCnt ? `已录 ${enteredCnt}/5 项 · 人均 ¥${Math.round(actSum / Math.max(1, tripState.people)).toLocaleString()}` : '在下方录入实际花销';
     if (deltaBox && deltaV && deltaS) {
-      if (!hasAny) {
+      if (!enteredCnt) {
         deltaBox.className = 'v15-bg-kpi';
         deltaV.textContent = '待对比';
         deltaS.textContent = '录入实际花销自动算结余';
       } else {
-        const diff = actSum - planTot;
+        const diff = actSum - planMatchedSum;
+        const scopeTxt = enteredCnt < 5 ? `（已录 ${enteredCnt} 项对等比对）` : '（5项全量对账）';
         if (diff <= 0) {
           deltaBox.className = 'v15-bg-kpi save';
           deltaV.textContent = diff === 0 ? '¥0 持平' : `省 ¥${Math.abs(diff).toLocaleString()}`;
-          deltaS.textContent = diff === 0 ? '实际花销与计划一致' : '实际花销低于计划预算';
+          deltaS.textContent = (diff === 0 ? '实际与计划持平' : '低于计划预算') + scopeTxt;
         } else {
           deltaBox.className = 'v15-bg-kpi over';
           deltaV.textContent = `超 ¥${diff.toLocaleString()}`;
-          deltaS.textContent = '实际花销超出计划预算';
+          deltaS.textContent = '超出计划预算' + scopeTxt;
         }
       }
     }
@@ -7941,9 +7941,9 @@ button.ts-kpi-tile:hover{border-color:#2563EB;background:#EFF6FF;transform:trans
         : '景区周边地道美食';
       const nightHotelObj = (!isRet && idx < nights) ? (getHotelForNight(g, d.day) || dh.endHotel || dh.startHotel) : null;
       const ovHotelPickerHtml = nightHotelObj ? `
-        <div class="v15-ov-hotel" role="button" tabindex="0" onclick="event.stopPropagation();window.__v15OpenNightHotelModal(${d.day})" title="提前确定当晚酒店，可多晚保持一致或单独切换">
-          <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">🏨 第${d.day}晚：${esc(nightHotelObj.short)} · ¥${nightHotelObj.roomRate || 380}${nights >= 2 ? (staySum.isSplitActual ? '（分晚）' : '（各晚一致）') : ''}</span>
-          <span class="v15-ov-hbtn">定/换酒店 ▾</span>
+        <div class="v15-ov-hotel">
+          <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">🏨 第${d.day}晚：${esc(nightHotelObj.short)} · ¥${nightHotelObj.roomRate || 380}</span>
+          <button type="button" class="v15-ov-hbtn" onclick="event.stopPropagation();window.__v15OpenNightHotelModal(${d.day})">${staySum.isSplitActual ? '已分晚 · 换' : '定/换酒店 ▾'}</button>
         </div>` : '';
       const retMetaLine = isRet
         ? (retBest ? `${curModeMeta.ico} 返程 ${retBest.code} ${retBest.dep}→${retBest.arr} · 退房寄存 ¥0` : `🎒 ${dh.startHotel.short} 退房寄存 · 当晚免房费`)
@@ -8405,12 +8405,13 @@ button.ts-kpi-tile:hover{border-color:#2563EB;background:#EFF6FF;transform:trans
         { fk: 'ticket', k: '景点门票', plan: tktTot, sub: '核心景区票', col: '#059669' },
         { fk: 'transit', k: '市内交通', plan: trsTot, sub: selLegs.mode === 'drive' ? '停车/打车' : '地铁+打车', col: '#0EA5E9' }
       ];
-      let actTot = 0, hasActAny = false;
-      items5.forEach(x => { if (x.fk in actMap) { actTot += Number(actMap[x.fk] || 0); hasActAny = true; } });
-      const diffTot = actTot - planTot;
-      const deltaCls = !hasActAny ? '' : (diffTot <= 0 ? ' save' : ' over');
-      const deltaTxt = !hasActAny ? '待对比' : (diffTot === 0 ? '¥0 持平' : (diffTot < 0 ? `省 ¥${Math.abs(diffTot).toLocaleString()}` : `超 ¥${diffTot.toLocaleString()}`));
-      const deltaSub = !hasActAny ? '录入实际花销自动算结余' : (diffTot <= 0 ? '实际花销控制在预算内' : '实际花销超出计划预算');
+      let actTot = 0, planMatched = 0, enteredCnt = 0;
+      items5.forEach(x => { if (x.fk in actMap) { actTot += Number(actMap[x.fk] || 0); planMatched += x.plan; enteredCnt++; } });
+      const diffTot = actTot - planMatched;
+      const scopeTxt = enteredCnt < 5 ? `（已录 ${enteredCnt} 项对等比对）` : '（5项全量对账）';
+      const deltaCls = !enteredCnt ? '' : (diffTot <= 0 ? ' save' : ' over');
+      const deltaTxt = !enteredCnt ? '待对比' : (diffTot === 0 ? '¥0 持平' : (diffTot < 0 ? `省 ¥${Math.abs(diffTot).toLocaleString()}` : `超 ¥${diffTot.toLocaleString()}`));
+      const deltaSub = !enteredCnt ? '录入实际花销自动算结余' : ((diffTot <= 0 ? (diffTot === 0 ? '实际与计划持平' : '低于计划预算') : '超出计划预算') + scopeTxt);
 
       const fmtDiff = (fk, planV) => {
         if (!(fk in actMap)) return { cls: 'even', txt: '未录入' };
@@ -8439,8 +8440,8 @@ button.ts-kpi-tile:hover{border-color:#2563EB;background:#EFF6FF;transform:trans
           </div>
           <div class="v15-bg-kpi actual">
             <span class="v15-bg-k">🧾 已记实际花销</span>
-            <span class="v15-bg-v" id="v15-act-tot-v">¥${hasActAny ? actTot.toLocaleString() : '0'}</span>
-            <span class="v15-bg-s" id="v15-act-tot-s">${hasActAny ? `人均 ¥${Math.round(actTot / Math.max(1, bg.nPeople)).toLocaleString()}` : '在下方录入实际花销'}</span>
+            <span class="v15-bg-v" id="v15-act-tot-v">¥${enteredCnt ? actTot.toLocaleString() : '0'}</span>
+            <span class="v15-bg-s" id="v15-act-tot-s">${enteredCnt ? `已录 ${enteredCnt}/5 项 · 人均 ¥${Math.round(actTot / Math.max(1, bg.nPeople)).toLocaleString()}` : '在下方录入实际花销'}</span>
           </div>
           <div class="v15-bg-kpi${deltaCls}" id="v15-delta-box">
             <span class="v15-bg-k">⚖️ 预算结余 / 超支</span>
