@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>小蓝 3D 球状地球 · 真实立体地形</title>
+<link rel="stylesheet" href="./maplibre-gl.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;background:#030816;color:#0F172A}
+body.space-bg{
+  background:
+    radial-gradient(1.4px 1.4px at 14% 22%, rgba(255,255,255,.88), transparent 60%),
+    radial-gradient(1.2px 1.2px at 28% 68%, rgba(191,219,254,.85), transparent 60%),
+    radial-gradient(1.5px 1.5px at 42% 14%, rgba(255,255,255,.80), transparent 60%),
+    radial-gradient(1.1px 1.1px at 63% 26%, rgba(224,242,254,.82), transparent 60%),
+    radial-gradient(1.4px 1.4px at 78% 18%, rgba(255,255,255,.90), transparent 60%),
+    radial-gradient(1.2px 1.2px at 88% 58%, rgba(186,230,253,.80), transparent 60%),
+    radial-gradient(1.3px 1.3px at 18% 82%, rgba(255,255,255,.78), transparent 60%),
+    radial-gradient(1.1px 1.1px at 72% 84%, rgba(219,234,254,.76), transparent 60%),
+    radial-gradient(1.0px 1.0px at 9% 48%, rgba(255,255,255,.70), transparent 60%),
+    radial-gradient(1.0px 1.0px at 93% 34%, rgba(255,255,255,.75), transparent 60%),
+    radial-gradient(circle at 52% 48%, #0E234A 0%, #061026 52%, #02050F 100%);
+}
+#map3d{position:fixed;inset:0;width:100%;height:100dvh}
+
+.top-hud{position:fixed;top:12px;left:12px;right:12px;z-index:20;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;pointer-events:none}
+.brand-card{pointer-events:auto;display:flex;align-items:center;gap:10px;background:linear-gradient(135deg,rgba(15,23,42,.90) 0%,rgba(29,78,216,.88) 65%,rgba(2,132,199,.88) 100%);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);color:#FFF;padding:8px 14px;border-radius:16px;border:1px solid rgba(147,197,253,.46);box-shadow:0 12px 28px rgba(2,6,23,.38);max-width:min(450px,100%)}
+.bc-kicker{font-size:10px;font-weight:900;letter-spacing:.08em;color:#93C5FD;display:flex;align-items:center;gap:6px;margin-bottom:2px}
+.bc-pill{background:rgba(16,185,129,.26);border:1px solid rgba(110,231,183,.65);color:#A7F3D0;padding:1px 7px;border-radius:999px;font-size:9.6px;font-weight:900}
+.bc-tt{font-size:15px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bc-meta{margin-top:2px;font-size:11px;color:#DBEAFE;font-weight:700;display:flex;flex-wrap:wrap;gap:6px}
+
+.ctrl-row{pointer-events:auto;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.glass-bar{display:inline-flex;align-items:center;background:rgba(255,255,255,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);padding:3.5px;border-radius:13px;border:1.2px solid rgba(186,214,247,.95);box-shadow:0 8px 22px rgba(2,6,23,.26);gap:3px}
+.gb-btn{border:none;background:transparent;color:#334155;font-size:11.5px;font-weight:800;padding:6px 9.5px;border-radius:9px;cursor:pointer;font-family:inherit;white-space:nowrap;transition:all .16s}
+.gb-btn:hover{background:#EFF6FF;color:#1D4ED8}
+.gb-btn.active{background:linear-gradient(135deg,#2563EB,#0284C7);color:#FFF;box-shadow:0 3px 10px rgba(37,99,235,.28)}
+.gb-btn.back{background:#0F172A;color:#FFF}
+.gb-btn.back:hover{background:#1D4ED8;color:#FFF}
+
+.preset-dock{position:fixed;left:12px;right:12px;bottom:14px;z-index:20;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;pointer-events:none}
+.preset-chip{pointer-events:auto;border:1.2px solid rgba(191,219,254,.92);background:rgba(255,255,255,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:#0F172A;font-size:11.6px;font-weight:800;padding:6px 11.5px;border-radius:999px;cursor:pointer;font-family:inherit;box-shadow:0 8px 20px rgba(2,6,23,.26);transition:all .16s;white-space:nowrap}
+.preset-chip:hover{background:#EFF6FF;border-color:#2563EB;color:#1D4ED8;transform:translateY(-1px)}
+.preset-chip.active{background:linear-gradient(135deg,#2563EB,#0284C7);color:#FFF;border-color:#7DD3FC}
+.preset-chip.space-btn{background:linear-gradient(135deg,#0F172A,#1E3A8A);color:#E0F2FE;border-color:#60A5FA}
+.preset-chip.space-btn.active{background:linear-gradient(135deg,#0284C7,#2563EB);color:#FFF;border-color:#BAE6FD}
+
+.hud-meter{position:fixed;right:56px;bottom:68px;z-index:20;background:rgba(15,23,42,.86);backdrop-filter:blur(12px);color:#F8FAFC;font-size:11.2px;font-weight:800;padding:7px 12px;border-radius:12px;border:1px solid rgba(147,197,253,.4);box-shadow:0 8px 22px rgba(2,6,23,.30);font-variant-numeric:tabular-nums}
+.hint-pill{position:fixed;left:14px;bottom:68px;z-index:20;background:rgba(15,23,42,.82);backdrop-filter:blur(10px);color:#CBD5E1;font-size:11px;font-weight:700;padding:6px 11px;border-radius:11px;border:1px solid rgba(148,163,184,.35)}
+
+.maplibregl-popup-content{background:rgba(255,255,255,.96)!important;backdrop-filter:blur(14px);border:1.4px solid #BFDBFE;border-radius:14px!important;padding:10px 12px!important;box-shadow:0 14px 32px rgba(2,6,23,.32)!important;font-family:inherit;min-width:215px}
+.gp-pop-tt{font-size:14px;font-weight:900;color:#0F172A;margin-bottom:4px}
+.gp-pop-sub{font-size:11.6px;font-weight:700;color:#1D4ED8;margin-bottom:6px;line-height:1.4}
+.gp-pop-acts{display:flex;gap:6px}
+.gp-pop-btn{flex:1;border:none;border-radius:8px;padding:6px 8px;font-size:11.2px;font-weight:900;cursor:pointer;font-family:inherit;background:linear-gradient(135deg,#2563EB,#0284C7);color:#FFF}
+.gp-pop-btn.sec{background:#EFF6FF;color:#1D4ED8;border:1px solid #BFDBFE}
+
+@media (max-width: 768px) {
+  .brand-card{width:100%}
+  .ctrl-row{width:100%;overflow-x:auto;flex-wrap:nowrap}
+  .preset-dock{justify-content:flex-start;overflow-x:auto;flex-wrap:nowrap;padding-bottom:2px}
+  .hint-pill{display:none}
+  .hud-meter{bottom:62px;right:10px;font-size:10.5px}
+}
+</style>
+</head>
+<body class="space-bg">
+<div id="map3d"></div>
+
+<div class="top-hud">
+  <div class="brand-card">
+    <div style="min-width:0">
+      <div class="bc-kicker"><span>XIAOLAN 3D GLOBE</span><span class="bc-pill" id="ui-mode-pill">🌐 3D 球状地球 · 30m 真实高程</span></div>
+      <div class="bc-tt" id="ui-tt">3D 球状立体地球</div>
+      <div class="bc-meta" id="ui-wx">⏳ 正在获取当地实时气象与海拔...</div>
+    </div>
+  </div>
+  <div class="ctrl-row">
+    <div class="glass-bar">
+      <button class="gb-btn back" id="btn-back">↩ 返回 2D</button>
+    </div>
+    <div class="glass-bar" id="proj-bar">
+      <button class="gb-btn active" id="btn-proj-globe" title="切换至真实 3D 球状地球仪模式">🌐 球状地球</button>
+      <button class="gb-btn" id="btn-proj-flat" title="切换至 3D 平面墨卡托地形模式">🗺️ 平面 3D</button>
+    </div>
+    <div class="glass-bar">
+      <button class="gb-btn active" id="btn-tex-sat">🛰️ 卫星</button>
+      <button class="gb-btn" id="btn-tex-street">🗺️ 街道</button>
+      <button class="gb-btn" id="btn-tex-topo">⛰️ 地形</button>
+    </div>
+    <div class="glass-bar">
+      <button class="gb-btn" id="btn-orbit" title="球面太空自动自转 / 近地 360° 环绕飞行">🔄 自转</button>
+      <button class="gb-btn" id="btn-daynight" title="在 3D 地球表面叠加实时白天/黑夜晨昏线">🌗 晨昏</button>
+      <button class="gb-btn active" id="btn-pins" title="显示/隐藏地球表面全球与全国热门旅行地标">📍 地标</button>
+      <button class="gb-btn active" id="btn-exag" title="切换 3D 山脉立体起伏倍率">⛰️ 1.6×</button>
+    </div>
+  </div>
+</div>
+
+<div class="hint-pill" id="hint-pill">🌐 拖拽转动 3D 地球 · 滚轮俯冲至 3D 山脉 · 右键调整俯仰角</div>
+<div class="hud-meter" id="hud-meter">🌐 球体 · 俯仰 0° · z=2.3</div>
+
+<div class="preset-dock" id="preset-dock"></div>
+
+<script src="./maplibre-gl.js"></script>
+<script src="./china-cities.js"></script>
+<script src="./china-data.js"></script>
+<script src="./world-data.js"></script>
+<script>
+(function () {
+  const rawHash = (location.hash && location.hash.length > 1) ? location.hash.slice(1) : '';
+  const qs = new URLSearchParams(rawHash);
+  const modeParam = (qs.get('mode') || '').toLowerCase();
+  const hasRouteParams = Boolean(qs.get('olat') && qs.get('olng') && qs.get('dlat') && qs.get('dlng'));
+  const routeSpec = hasRouteParams ? {
+    olat: Number(qs.get('olat')),
+    olng: normLngRaw(Number(qs.get('olng'))),
+    onm: qs.get('onm') || '出发地',
+    dlat: Number(qs.get('dlat')),
+    dlng: normLngRaw(Number(qs.get('dlng'))),
+    dnm: qs.get('dnm') || '终点',
+    meta: qs.get('meta') || ''
+  } : null;
+  function normLngRaw(lng) { return ((((lng + 180) % 360) + 360) % 360) - 180; }
+
+  // Compute great-circle midpoint, km distance & segmented 3D slerp GeoJSON (antimeridian-safe!)
+  function compute3DRouteGeometry(rs) {
+    if (!rs) return null;
+    const rad = Math.PI / 180;
+    const p1 = rs.olat * rad, l1 = rs.olng * rad;
+    const p2 = rs.dlat * rad, l2 = rs.dlng * rad;
+    const x1 = Math.cos(p1) * Math.cos(l1), y1 = Math.cos(p1) * Math.sin(l1), z1 = Math.sin(p1);
+    const x2 = Math.cos(p2) * Math.cos(l2), y2 = Math.cos(p2) * Math.sin(l2), z2 = Math.sin(p2);
+    const dot = Math.max(-1, Math.min(1, x1 * x2 + y1 * y2 + z1 * z2));
+    const omega = Math.acos(dot);
+    const km = Math.round(omega * 6371);
+    const segs = [];
+    let curSeg = [];
+    const steps = 72;
+    let midPt = [rs.olng, rs.olat];
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps;
+      let x, y, z;
+      if (omega < 1e-4) {
+        x = x1 + (x2 - x1) * t; y = y1 + (y2 - y1) * t; z = z1 + (z2 - z1) * t;
+      } else {
+        const s1 = Math.sin((1 - t) * omega) / Math.sin(omega);
+        const s2 = Math.sin(t * omega) / Math.sin(omega);
+        x = s1 * x1 + s2 * x2; y = s1 * y1 + s2 * y2; z = s1 * z1 + s2 * z2;
+      }
+      const lat = Math.atan2(z, Math.hypot(x, y)) / rad;
+      const lng = normLngRaw(Math.atan2(y, x) / rad);
+      if (i === Math.floor(steps / 2)) midPt = [lng, lat];
+      if (curSeg.length && Math.abs(lng - curSeg[curSeg.length - 1][0]) > 180) {
+        segs.push(curSeg);
+        curSeg = [[lng, lat]];
+      } else {
+        curSeg.push([lng, lat]);
+      }
+    }
+    if (curSeg.length) segs.push(curSeg);
+    const fitZ = km > 8500 ? 1.85 : (km > 4500 ? 2.35 : (km > 2000 ? 3.1 : (km > 900 ? 3.9 : 4.8)));
+    return {
+      km,
+      midPt,
+      fitZ,
+      lineGeo: {
+        type: 'FeatureCollection',
+        features: segs.map(coords => ({ type: 'Feature', geometry: { type: 'LineString', coordinates: coords }, properties: {} }))
+      },
+      ptsGeo: {
+        type: 'FeatureCollection',
+        features: [
+          { type: 'Feature', geometry: { type: 'Point', coordinates: [rs.olng, rs.olat] }, properties: { role: '发', name: rs.onm, color: '#8B5CF6' } },
+          { type: 'Feature', geometry: { type: 'Point', coordinates: [rs.dlng, rs.dlat] }, properties: { role: '终', name: rs.dnm, color: '#EF4444' } }
+        ]
+      }
+    };
+  }
+  const routeGeo = compute3DRouteGeometry(routeSpec);
+
+  const isGlobeSpaceInit = Boolean(routeGeo || modeParam === 'globe' || (!qs.get('lat') && !qs.get('lng')));
+  const initLat = routeGeo ? routeGeo.midPt[1] : (isGlobeSpaceInit ? (Number(qs.get('lat')) || 31.0) : (Number(qs.get('lat')) || 30.1328));
+  const initLng = routeGeo ? routeGeo.midPt[0] : (isGlobeSpaceInit ? (Number(qs.get('lng')) || 106.5) : (Number(qs.get('lng')) || 118.1665));
+  const initZ = routeGeo ? routeGeo.fitZ : (isGlobeSpaceInit ? Math.min(4.2, Math.max(1.6, Number(qs.get('z')) || 2.3)) : Math.max(2.0, Math.min(18, Number(qs.get('z')) || 13.8)));
+  const initPitch = isGlobeSpaceInit ? 12 : 64;
+  const initBearing = isGlobeSpaceInit ? 0 : -18;
+  const initTitle = routeSpec
+    ? `✈️ ${routeSpec.onm} → ${routeSpec.dnm} · 3D 球面航线`
+    : (qs.get('t') || (isGlobeSpaceInit ? '3D 球状立体地球 · 太空实景漫游' : '3D 立体实景地球'));
+  const retHash = qs.get('ret') || '#world';
+
+  const uiTt = document.getElementById('ui-tt');
+  const uiWx = document.getElementById('ui-wx');
+  const uiModePill = document.getElementById('ui-mode-pill');
+  const hudMeter = document.getElementById('hud-meter');
+  uiTt.textContent = initTitle;
+
+  document.getElementById('btn-back').addEventListener('click', () => {
+    location.href = './index.html' + (retHash.startsWith('#') ? retHash : ('#' + retHash));
+  });
+
+  function normLng(lng) {
+    return ((((lng + 180) % 360) + 360) % 360) - 180;
+  }
+
+  const WMO = {
+    0: '☀️ 晴', 1: '🌤️ 晴朗', 2: '⛅ 多云', 3: '☁️ 阴',
+    45: '🌫️ 雾', 51: '🌦️ 毛毛雨', 61: '🌧️ 小雨', 63: '🌧️ 中雨', 65: '🌧️ 大雨',
+    71: '🌨️ 小雪', 73: '❄️ 中雪', 75: '❄️ 大雪', 80: '🌦️ 阵雨', 95: '⛈️ 雷阵雨'
+  };
+  function updateLiveWeather(lat, lng, spaceHint) {
+    if (spaceHint) {
+      uiWx.textContent = '✨ 拖拽自由旋转地球 · 点球面红/蓝地标或下方名山即可从太空丝滑俯冲至 3D 实景';
+      return;
+    }
+    const nLng = normLng(lng);
+    uiWx.textContent = `📍 ${lat.toFixed(4)}°, ${nLng.toFixed(4)}° · 获取气象与海拔中...`;
+    fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(4)}&longitude=${nLng.toFixed(4)}&current=temperature_2m,weather_code,wind_speed_10m&timezone=auto`)
+      .then(r => (r.ok ? r.json() : null))
+      .then(d => {
+        if (!d || !d.current) return;
+        const c = d.current;
+        const w = WMO[c.weather_code] || '🌤️ 多云';
+        const elev = Number.isFinite(Number(d.elevation)) ? `海拔 ${Math.round(Number(d.elevation))}m` : '';
+        const localDt = new Date(Date.now() + Number(d.utc_offset_seconds || 0) * 1000);
+        const hhmm = `${String(localDt.getUTCHours()).padStart(2, '0')}:${String(localDt.getUTCMinutes()).padStart(2, '0')}`;
+        uiWx.textContent = `${w} ${c.temperature_2m}°C · ${elev} · 当地 ${hhmm} · 风速 ${c.wind_speed_10m}km/h`;
+      })
+      .catch(() => {});
+  }
+  if (routeGeo && routeSpec) {
+    const fltH = Math.max(1.2, routeGeo.km / 790 + 0.7).toFixed(1);
+    uiWx.textContent = `📏 球面 ${routeGeo.km.toLocaleString()} km · 飞约 ${fltH}h` + (routeSpec.meta ? ` · 📅 ${routeSpec.meta}` : '');
+  } else {
+    updateLiveWeather(initLat, initLng, isGlobeSpaceInit);
+  }
+
+  // Build GeoJSON of World 30 + China Top Destinations for clickable 3D Globe pins
+  function buildGlobeLandmarksGeoJSON() {
+    const feats = [];
+    const seen = new Set();
+    const wData = window.__WORLD_MASTER_ATLAS__;
+    if (wData && wData.macro && wData.macro.markers) {
+      wData.macro.markers.forEach(m => {
+        if (m.is_hotel) return;
+        const lng = normLng(m.lng);
+        const key = m.name;
+        if (seen.has(key)) return;
+        seen.add(key);
+        feats.push({
+          type: 'Feature',
+          geometry: { type: 'Point', coordinates: [lng, m.lat] },
+          properties: { name: m.shortName || m.name, fullName: m.name, meta: m.meta || '', color: m.color || '#38BDF8', kind: 'world' }
+        });
+      });
+    }
+    const cData = window.__CHINA_MASTER_ATLAS__;
+    if (cData && cData.macro && cData.macro.markers) {
+      cData.macro.markers.forEach(m => {
+        if (m.is_hotel) return;
+        const key = m.name;
+        if (seen.has(key)) return;
+        seen.add(key);
+        feats.push({
+          type: 'Feature',
+          geometry: { type: 'Point', coordinates: [normLng(m.lng), m.lat] },
+          properties: { name: m.name.slice(0, 6), fullName: m.name, meta: m.meta || '', color: '#F59E0B', kind: 'china' }
+        });
+      });
+    }
+    return { type: 'FeatureCollection', features: feats };
+  }
+
+  // Real-time Astronomical Day/Night Polygon in standard WGS-84 [-180, 180] for true 3D Spherical Projection!
+  function buildDayNightGeoJSON() {
+    const now = new Date();
+    const rad = Math.PI / 180;
+    const jd = now.getTime() / 86400000 + 2440587.5;
+    const n = jd - 2451545.0;
+    const meanLon = (280.460 + 0.9856474 * n) % 360;
+    const g = ((357.528 + 0.9856003 * n) % 360) * rad;
+    const lambda = (meanLon + 1.915 * Math.sin(g) + 0.020 * Math.sin(2 * g)) * rad;
+    const eps = (23.439 - 0.0000004 * n) * rad;
+    const decl = Math.asin(Math.sin(eps) * Math.sin(lambda));
+    const ra = Math.atan2(Math.cos(eps) * Math.sin(lambda), Math.cos(lambda));
+    const gmst = ((18.697374558 + 24.06570982441908 * n) % 24) * 15 * rad;
+    let sunLng = (ra - gmst) / rad;
+    sunLng = normLng(sunLng);
+    const tanDecl = Math.tan(decl);
+    const poleLat = decl >= 0 ? -89.2 : 89.2;
+    const ring = [[-180, poleLat]];
+    for (let lng = -180; lng <= 180; lng += 3) {
+      const ha = (lng - sunLng) * rad;
+      const tLat = Math.abs(tanDecl) < 1e-4
+        ? (Math.cos(ha) >= 0 ? -85 : 85)
+        : Math.atan(-Math.cos(ha) / tanDecl) / rad;
+      ring.push([lng, Math.max(-85, Math.min(85, tLat))]);
+    }
+    ring.push([180, poleLat], [-180, poleLat]);
+    return {
+      type: 'FeatureCollection',
+      features: [{ type: 'Feature', geometry: { type: 'Polygon', coordinates: [ring] }, properties: {} }]
+    };
+  }
+
+  const PRESETS = (routeGeo && routeSpec ? [
+    { name: `✈️ ${routeSpec.onm}→${routeSpec.dnm}`, lat: routeGeo.midPt[1], lng: routeGeo.midPt[0], z: routeGeo.fitZ, pitch: 12, bearing: 0, space: true, isRoute: true },
+    { name: `🎯 俯冲${routeSpec.dnm.slice(0, 6)}`, lat: routeSpec.dlat, lng: routeSpec.dlng, z: 13.8, pitch: 64, bearing: -18 }
+  ] : []).concat([
+    { name: '🌐 太空全景地球', lat: 30.0, lng: 106.0, z: 2.25, pitch: 10, bearing: 0, space: true },
+    { name: '🏔️ 黄山光明顶', lat: 30.1328, lng: 118.1665, z: 13.5, pitch: 66, bearing: -25 },
+    { name: '🏔️ 珠穆朗玛峰', lat: 27.9881, lng: 86.9250, z: 11.2, pitch: 58, bearing: 162 },
+    { name: '🗻 富士山', lat: 35.3606, lng: 138.7274, z: 12.2, pitch: 65, bearing: 165 },
+    { name: '🏔️ 瑞士少女峰', lat: 46.5475, lng: 7.9826, z: 12.7, pitch: 65, bearing: 135 },
+    { name: '🏔️ 南迦巴瓦峰', lat: 29.6275, lng: 95.0580, z: 12.1, pitch: 65, bearing: 42 },
+    { name: '🏜️ 科罗拉多大峡谷', lat: 36.0544, lng: -112.1401, z: 13.0, pitch: 65, bearing: -15 },
+    { name: '🗼 巴黎埃菲尔铁塔', lat: 48.8584, lng: 2.2945, z: 16.0, pitch: 60, bearing: 32 },
+    { name: '🏛️ 北京故宫', lat: 39.9163, lng: 116.3972, z: 15.6, pitch: 58, bearing: 0 }
+  ]);
+
+  let projType = isGlobeSpaceInit ? 'globe' : 'mercator';
+  const exagVals = [1.0, 1.4, 2.0];
+  let exagIdx = 1;
+
+  const map = new maplibregl.Map({
+    container: 'map3d',
+    center: [normLng(initLng), initLat],
+    zoom: initZ,
+    pitch: isGlobeSpaceInit ? 12 : 64,
+    bearing: initBearing,
+    maxPitch: 74,
+    minZoom: 1.2,
+    maxZoom: 19.5,
+    antialias: true,
+    style: {
+      version: 8,
+      projection: { type: projType },
+      sky: {
+        'sky-color': '#2B7CD3',
+        'sky-horizon-blend': 0.52,
+        'horizon-color': '#BCE3FF',
+        'horizon-fog-blend': 0.65,
+        'fog-color': '#CBE7FF',
+        'fog-ground-blend': 0.30,
+        'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 1, 5, 1, 7, 0]
+      },
+      sources: {
+        esriSat: {
+          type: 'raster',
+          tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],
+          tileSize: 256,
+          maxzoom: 18
+        },
+        esriStreet: {
+          type: 'raster',
+          tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}'],
+          tileSize: 256,
+          maxzoom: 18
+        },
+        esriTopo: {
+          type: 'raster',
+          tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}'],
+          tileSize: 256,
+          maxzoom: 18
+        },
+        esriLabels: {
+          type: 'raster',
+          tiles: ['https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}'],
+          tileSize: 256,
+          maxzoom: 13
+        },
+        terrainDem: {
+          type: 'raster-dem',
+          tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],
+          tileSize: 256,
+          maxzoom: 14,
+          encoding: 'terrarium'
+        },
+        hillshadeDem: {
+          type: 'raster-dem',
+          tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],
+          tileSize: 256,
+          maxzoom: 14,
+          encoding: 'terrarium'
+        },
+        globeLandmarks: {
+          type: 'geojson',
+          data: buildGlobeLandmarksGeoJSON()
+        },
+        dayNightSrc: {
+          type: 'geojson',
+          data: buildDayNightGeoJSON()
+        },
+        routeArcSrc: {
+          type: 'geojson',
+          data: routeGeo ? routeGeo.lineGeo : { type: 'FeatureCollection', features: [] }
+        },
+        routePtsSrc: {
+          type: 'geojson',
+          data: routeGeo ? routeGeo.ptsGeo : { type: 'FeatureCollection', features: [] }
+        }
+      },
+      layers: [
+        { id: 'sat-layer', type: 'raster', source: 'esriSat', layout: { visibility: 'visible' } },
+        { id: 'street-layer', type: 'raster', source: 'esriStreet', layout: { visibility: 'none' } },
+        { id: 'topo-layer', type: 'raster', source: 'esriTopo', layout: { visibility: 'none' } },
+        {
+          id: 'hillshade-layer',
+          type: 'hillshade',
+          source: 'hillshadeDem',
+          minzoom: 6,
+          paint: {
+            'hillshade-exaggeration': 0.36,
+            'hillshade-shadow-color': '#0F172A',
+            'hillshade-highlight-color': '#FFFBEB'
+          }
+        },
+        { id: 'label-layer', type: 'raster', source: 'esriLabels', paint: { 'raster-opacity': 0.88 } },
+        {
+          id: 'daynight-fill',
+          type: 'fill',
+          source: 'dayNightSrc',
+          layout: { visibility: isGlobeSpaceInit ? 'visible' : 'none' },
+          paint: { 'fill-color': '#030B21', 'fill-opacity': 0.44 }
+        },
+        {
+          id: 'daynight-line',
+          type: 'line',
+          source: 'dayNightSrc',
+          layout: { visibility: isGlobeSpaceInit ? 'visible' : 'none' },
+          paint: { 'line-color': '#F59E0B', 'line-width': 1.8, 'line-opacity': 0.85 }
+        },
+        {
+          id: 'lm-halo',
+          type: 'circle',
+          source: 'globeLandmarks',
+          layout: { visibility: 'visible' },
+          paint: {
+            'circle-radius': ['interpolate', ['linear'], ['zoom'], 1.5, 6.5, 6, 9, 12, 11],
+            'circle-color': ['get', 'color'],
+            'circle-opacity': 0.28
+          }
+        },
+        {
+          id: 'lm-dots',
+          type: 'circle',
+          source: 'globeLandmarks',
+          layout: { visibility: 'visible' },
+          paint: {
+            'circle-radius': ['interpolate', ['linear'], ['zoom'], 1.5, 4.0, 6, 5.5, 12, 6.8],
+            'circle-color': ['get', 'color'],
+            'circle-stroke-color': '#FFFFFF',
+            'circle-stroke-width': 1.8
+          }
+        },
+        {
+          id: 'route-glow',
+          type: 'line',
+          source: 'routeArcSrc',
+          paint: { 'line-color': '#38BDF8', 'line-width': 7.5, 'line-opacity': 0.42 }
+        },
+        {
+          id: 'route-core',
+          type: 'line',
+          source: 'routeArcSrc',
+          paint: { 'line-color': '#FBBF24', 'line-width': 3.2, 'line-opacity': 0.98 }
+        },
+        {
+          id: 'route-pt-halo',
+          type: 'circle',
+          source: 'routePtsSrc',
+          paint: { 'circle-radius': 13, 'circle-color': ['get', 'color'], 'circle-opacity': 0.34 }
+        },
+        {
+          id: 'route-pt-core',
+          type: 'circle',
+          source: 'routePtsSrc',
+          paint: { 'circle-radius': 7.5, 'circle-color': ['get', 'color'], 'circle-stroke-color': '#FFFFFF', 'circle-stroke-width': 2.6 }
+        }
+      ],
+      terrain: isGlobeSpaceInit ? undefined : { source: 'terrainDem', exaggeration: exagVals[exagIdx] }
+    }
+  });
+
+  map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'bottom-right');
+
+  // Auto-enable day/night button state if initialized in Globe space view
+  let dayNightOn = isGlobeSpaceInit;
+  const btnDayNight = document.getElementById('btn-daynight');
+  if (dayNightOn) btnDayNight.classList.add('active');
+
+  function syncHud() {
+    const tag = projType === 'globe' ? '🌐 球体' : '🗺️ 平面';
+    hudMeter.textContent = `${tag} · 俯仰 ${Math.round(map.getPitch())}° · 方位 ${Math.round(((map.getBearing() % 360) + 360) % 360)}° · z=${map.getZoom().toFixed(1)}`;
+  }
+  map.on('move', syncHud);
+  map.on('load', () => {
+    syncHud();
+    // Interactive click on any 3D Globe destination dot!
+    map.on('mouseenter', 'lm-dots', () => { map.getCanvas().style.cursor = 'pointer'; });
+    map.on('mouseleave', 'lm-dots', () => { map.getCanvas().style.cursor = ''; });
+    map.on('click', 'lm-dots', e => {
+      const f = e.features && e.features[0];
+      if (!f) return;
+      stopOrbit();
+      const coords = f.geometry.coordinates;
+      const p = f.properties || {};
+      const html = `
+        <div class="gp-pop-tt">📍 ${p.fullName || p.name}</div>
+        ${p.meta ? `<div class="gp-pop-sub">${p.meta}</div>` : ''}
+        <div class="gp-pop-acts">
+          <button class="gp-pop-btn" id="gp-dive-btn">🚀 俯冲至 3D 实景</button>
+          <button class="gp-pop-btn sec" id="gp-2d-btn">🗺️ 2D 详情</button>
+        </div>`;
+      const pop = new maplibregl.Popup({ offset: 12 }).setLngLat(coords).setHTML(html).addTo(map);
+      setTimeout(() => {
+        const dBtn = document.getElementById('gp-dive-btn');
+        if (dBtn) dBtn.onclick = () => {
+          pop.remove();
+          setProj('mercator');
+          uiTt.textContent = (p.fullName || p.name) + ' · 3D 立体实景';
+          updateLiveWeather(coords[1], coords[0], false);
+          map.flyTo({ center: coords, zoom: 13.4, pitch: 64, bearing: -18, duration: 2000 });
+        };
+        const b2 = document.getElementById('gp-2d-btn');
+        if (b2) b2.onclick = () => {
+          location.href = './index.html' + (p.kind === 'china' ? '#china' : '#world');
+        };
+      }, 30);
+    });
+  });
+
+  // Projection Switcher: Globe (Space Sphere, zero terrain clip) <-> Mercator Flat 3D Terrain (proper camera elevation over 8848m Everest!)
+  const btnGlobe = document.getElementById('btn-proj-globe');
+  const btnFlat = document.getElementById('btn-proj-flat');
+  const btnExag = document.getElementById('btn-exag');
+  function syncProjButtons() {
+    btnGlobe.classList.toggle('active', projType === 'globe');
+    btnFlat.classList.toggle('active', projType === 'mercator');
+    uiModePill.textContent = projType === 'globe' ? '🌐 3D 球状地球 · 太空视角' : '🗺️ 3D 平面地形 · 30m 真实高程';
+    btnExag.textContent = `⛰️ ${exagVals[exagIdx].toFixed(1)}×`;
+  }
+  syncProjButtons();
+
+  function setProj(nextType, pullOutToGlobe) {
+    projType = nextType;
+    syncProjButtons();
+    if (nextType === 'globe') {
+      map.setTerrain(null);
+      map.setProjection({ type: 'globe' });
+      if (pullOutToGlobe && map.getZoom() > 6.5) {
+        map.flyTo({ zoom: 2.35, pitch: 12, bearing: 0, duration: 1400 });
+      }
+    } else {
+      map.setProjection({ type: 'mercator' });
+      map.setTerrain({ source: 'terrainDem', exaggeration: exagVals[exagIdx] });
+    }
+    syncHud();
+  }
+  btnGlobe.addEventListener('click', () => setProj('globe', true));
+  btnFlat.addEventListener('click', () => setProj('mercator', false));
+
+  // Texture toggle (Satellite / Street / Contour Topo)
+  const texMap = {
+    sat: ['btn-tex-sat', 'sat-layer'],
+    street: ['btn-tex-street', 'street-layer'],
+    topo: ['btn-tex-topo', 'topo-layer']
+  };
+  Object.keys(texMap).forEach(k => {
+    const [bId] = texMap[k];
+    document.getElementById(bId).addEventListener('click', () => {
+      Object.keys(texMap).forEach(ok => {
+        document.getElementById(texMap[ok][0]).classList.toggle('active', ok === k);
+        map.setLayoutProperty(texMap[ok][1], 'visibility', ok === k ? 'visible' : 'none');
+      });
+    });
+  });
+
+  // Day/Night toggle on 3D Globe
+  btnDayNight.addEventListener('click', () => {
+    dayNightOn = !dayNightOn;
+    btnDayNight.classList.toggle('active', dayNightOn);
+    const vis = dayNightOn ? 'visible' : 'none';
+    map.setLayoutProperty('daynight-fill', 'visibility', vis);
+    map.setLayoutProperty('daynight-line', 'visibility', vis);
+    if (dayNightOn && map.getSource('dayNightSrc')) {
+      map.getSource('dayNightSrc').setData(buildDayNightGeoJSON());
+    }
+  });
+  setInterval(() => {
+    if (dayNightOn && map.getSource('dayNightSrc')) {
+      map.getSource('dayNightSrc').setData(buildDayNightGeoJSON());
+    }
+  }, 60000);
+
+  // Landmarks toggle
+  let pinsOn = true;
+  const btnPins = document.getElementById('btn-pins');
+  btnPins.addEventListener('click', () => {
+    pinsOn = !pinsOn;
+    btnPins.classList.toggle('active', pinsOn);
+    const vis = pinsOn ? 'visible' : 'none';
+    map.setLayoutProperty('lm-halo', 'visibility', vis);
+    map.setLayoutProperty('lm-dots', 'visibility', vis);
+  });
+
+  // Terrain exaggeration cycle (1.0x / 1.4x / 2.0x)
+  btnExag.addEventListener('click', () => {
+    exagIdx = (exagIdx + 1) % exagVals.length;
+    const v = exagVals[exagIdx];
+    if (projType !== 'mercator') setProj('mercator', false);
+    else map.setTerrain({ source: 'terrainDem', exaggeration: v });
+    btnExag.textContent = `⛰️ ${v.toFixed(1)}×`;
+  });
+
+  // Smart Auto-Spin (Globe spins smoothly in space when z < 6; orbits 360° around mountain when z >= 6!)
+  let orbiting = false;
+  let orbitRaf = null;
+  const btnOrbit = document.getElementById('btn-orbit');
+  function stepOrbit() {
+    if (!orbiting) return;
+    if (projType === 'globe' && map.getZoom() < 6.5) {
+      const c = map.getCenter();
+      map.jumpTo({ center: [normLng(c.lng + 0.14), c.lat] });
+    } else {
+      map.rotateTo((map.getBearing() + 0.16) % 360, { duration: 0 });
+    }
+    orbitRaf = requestAnimationFrame(stepOrbit);
+  }
+  function stopOrbit() {
+    orbiting = false;
+    if (orbitRaf) { cancelAnimationFrame(orbitRaf); orbitRaf = null; }
+    btnOrbit.classList.remove('active');
+  }
+  btnOrbit.addEventListener('click', () => {
+    if (orbiting) stopOrbit();
+    else {
+      orbiting = true;
+      btnOrbit.classList.add('active');
+      stepOrbit();
+    }
+  });
+  map.on('mousedown', stopOrbit);
+  map.on('touchstart', stopOrbit);
+
+  // Preset Globe + 3D Mountains Dock
+  const dock = document.getElementById('preset-dock');
+  dock.innerHTML = PRESETS.map((p, idx) =>
+    `<button class="preset-chip${p.space ? ' space-btn' : ''}${idx === 0 && isGlobeSpaceInit ? ' active' : ''}" data-p="${idx}">${p.name}</button>`
+  ).join('');
+  dock.querySelectorAll('[data-p]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      stopOrbit();
+      const p = PRESETS[Number(btn.dataset.p)];
+      dock.querySelectorAll('.preset-chip').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      if (p.space) {
+        setProj('globe', false);
+        uiTt.textContent = '3D 球状立体地球 · 太空实景漫游';
+        updateLiveWeather(p.lat, p.lng, true);
+        map.flyTo({ center: [p.lng, p.lat], zoom: p.z, pitch: p.pitch, bearing: p.bearing, duration: 1600 });
+      } else {
+        setProj('mercator', false);
+        uiTt.textContent = p.name.replace(/^[^\s]+\s*/, '') + ' · 3D 立体实景';
+        updateLiveWeather(p.lat, p.lng, false);
+        map.flyTo({ center: [p.lng, p.lat], zoom: p.z, pitch: p.pitch, bearing: p.bearing, duration: 1600 });
+      }
+    });
+  });
+})();
+</script>
+</body>
+</html>

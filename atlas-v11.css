@@ -1,0 +1,131 @@
+/* Xiaolan Live Atlas v11 — Modular Styles for Custom Editing, Multi-City Relay, Offline/Print PDF, Rain Plan B & Field Companion */
+
+/* Multi-City Relay Ribbon */
+.v11-multi-bar{margin:10px 0 6px;padding:10px 13px;border-radius:16px;background:linear-gradient(135deg,rgba(239,246,255,.96) 0%,rgba(245,243,255,.95) 100%);border:1.3px solid #BFDBFE;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;box-shadow:0 6px 18px rgba(37,99,235,.08)}
+.v11-multi-chain{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.v11-leg-pill{border:1.3px solid #CBD5E1;background:#FFF;color:#1E293B;font-size:12px;font-weight:800;padding:5px 11px;border-radius:999px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;font-family:inherit;transition:all .15s}
+.v11-leg-pill:hover{border-color:#2563EB;color:#1D4ED8;background:#EFF6FF}
+.v11-leg-pill.active{background:linear-gradient(135deg,#2563EB,#4F46E5);color:#FFF;border-color:#2563EB;box-shadow:0 4px 12px rgba(37,99,235,.28)}
+.v11-leg-pill .v11-leg-rm{margin-left:3px;font-size:11px;opacity:.75;padding:0 3px;border-radius:50%}
+.v11-leg-pill .v11-leg-rm:hover{background:rgba(220,38,38,.22);color:#DC2626;opacity:1}
+.v11-leg-arrow{font-size:11px;font-weight:800;color:#6366F1;background:rgba(255,255,255,.85);border:1px solid #DDD6FE;padding:2px 7px;border-radius:999px}
+.v11-multi-acts{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.v11-mini-btn{border:1.2px solid #93C5FD;background:#FFF;color:#1D4ED8;font-size:11.6px;font-weight:900;padding:5px 11px;border-radius:999px;cursor:pointer;font-family:inherit;transition:all .15s;display:inline-flex;align-items:center;gap:4px}
+.v11-mini-btn:hover{background:#DBEAFE;transform:translateY(-1px)}
+.v11-mini-btn.indigo{background:linear-gradient(135deg,#4F46E5,#2563EB);color:#FFF;border-color:#4F46E5}
+.v11-mini-btn.emerald{border-color:#6EE7B7;color:#047857;background:#ECFDF5}
+.v11-mini-btn.emerald:hover{background:#D1FAE5}
+.v11-mini-btn.amber{border-color:#FCD34D;color:#B45309;background:#FFFBEB}
+.v11-mini-btn.amber:hover{background:#FEF3C7}
+.v11-mini-btn.rose{border-color:#FCA5A5;color:#B91C1C;background:#FEF2F2}
+
+/* Offline Status Pill */
+.v11-net-pill{font-size:10.8px;font-weight:900;padding:3px 9px;border-radius:999px;display:inline-flex;align-items:center;gap:4px}
+.v11-net-pill.online{background:#ECFDF5;color:#047857;border:1px solid #A7F3D0}
+.v11-net-pill.offline{background:#FEF3C7;color:#B45309;border:1px solid #FCD34D}
+
+/* Live 12306 Verified Badge */
+.v11-live-badge{display:inline-flex;align-items:center;gap:3px;font-size:10px;font-weight:900;padding:1.5px 7px;border-radius:999px;background:linear-gradient(135deg,#059669,#10B981);color:#FFF;box-shadow:0 2px 8px rgba(5,150,105,.25)}
+
+/* Rain Plan B Banner */
+.v11-rain-bar{margin:6px 0 2px;padding:8px 13px;border-radius:13px;background:linear-gradient(135deg,#EFF6FF 0%,#E0F2FE 100%);border:1.3px solid #7DD3FC;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px;font-weight:800;color:#0C4A6E}
+.v11-rain-bar.active{background:linear-gradient(135deg,#ECFDF5 0%,#D1FAE5 100%);border-color:#34D399;color:#065F46}
+.v11-rain-btn{border:none;background:linear-gradient(135deg,#0284C7,#2563EB);color:#FFF;font-size:11.5px;font-weight:900;padding:5px 12px;border-radius:999px;cursor:pointer;font-family:inherit;white-space:nowrap}
+.v11-rain-bar.active .v11-rain-btn{background:#059669}
+
+/* Custom Hotel Inline Box in Prep Tab 1 */
+.v11-custom-hotel-box{margin-top:10px;padding:11px 13px;border-radius:15px;background:linear-gradient(135deg,#F5F3FF 0%,#FFFFFF 100%);border:1.3px dashed #A78BFA;display:flex;flex-direction:column;gap:8px}
+.v11-ch-hd{font-size:12.4px;font-weight:900;color:#5B21B6;display:flex;align-items:center;justify-content:space-between;gap:6px}
+.v11-ch-row{display:flex;gap:6px;flex-wrap:wrap}
+.v11-input{flex:1;min-width:130px;border:1.3px solid #CBD5E1;background:#FFF;color:#0F172A;font-size:12.4px;font-weight:700;padding:7px 10px;border-radius:10px;outline:none;font-family:inherit}
+.v11-input:focus{border-color:#4F46E5;box-shadow:0 0 0 3px rgba(79,70,229,.12)}
+.v11-input.sm{flex:0 0 92px;min-width:84px}
+.v11-select{border:1.2px solid #CBD5E1;background:#FFF;color:#1E293B;font-size:11px;font-weight:800;padding:2px 5px;border-radius:7px;cursor:pointer;font-family:inherit;outline:none}
+
+/* Day Timeline Spot Controls (Check-in, Reorder, Cross-Day Move, Add Custom Spot) */
+.v11-chk-btn{border:1.4px solid #CBD5E1;background:#FFF;color:#64748B;width:20px;height:20px;border-radius:6px;font-size:11px;font-weight:900;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .14s;padding:0;margin-right:4px}
+.v11-chk-btn:hover{border-color:#10B981;color:#059669}
+.v11-chk-btn.done{background:#10B981;border-color:#059669;color:#FFF}
+.ts-tl-item.v11-checked{opacity:.62;background:rgba(241,245,249,.82)}
+.ts-tl-item.v11-checked .ts-tl-nm{text-decoration:line-through;color:#64748B}
+.v11-spot-ops{display:flex;align-items:center;gap:3px;margin-top:4px;flex-wrap:wrap}
+.v11-op-btn{border:1px solid #E2E8F0;background:#F8FAFC;color:#475569;font-size:10.5px;font-weight:800;padding:1.5px 6px;border-radius:6px;cursor:pointer;font-family:inherit;line-height:1.35}
+.v11-op-btn:hover{border-color:#60A5FA;background:#EFF6FF;color:#1D4ED8}
+.v11-add-spot-bar{padding:8px 10px;border-top:1px dashed #CBD5E1;background:rgba(248,251,255,.95);display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.v11-progress-pill{font-size:10.8px;font-weight:900;color:#047857;background:#ECFDF5;border:1px solid #A7F3D0;padding:2px 8px;border-radius:999px}
+
+/* Live GPS Floating Status & Marker */
+.v11-gps-btn{border:1.2px solid #93C5FD;background:rgba(255,255,255,.95);color:#1D4ED8;font-size:11.4px;font-weight:900;padding:4.5px 9px;border-radius:9px;cursor:pointer;font-family:inherit}
+.v11-gps-btn.active{background:linear-gradient(135deg,#0EA5E9,#2563EB);color:#FFF;border-color:#0284C7}
+.v11-gps-banner{position:absolute;top:52px;right:12px;z-index:860;background:rgba(15,23,42,.90);backdrop-filter:blur(10px);color:#F8FAFC;font-size:11.4px;font-weight:800;padding:6px 11px;border-radius:11px;border:1px solid rgba(125,211,252,.5);box-shadow:0 8px 20px rgba(15,23,42,.24);display:none;align-items:center;gap:7px;max-width:300px}
+.v11-gps-banner.show{display:flex}
+.v11-gps-dot{width:16px;height:16px;border-radius:50%;background:#2563EB;border:3px solid #FFF;box-shadow:0 0 0 6px rgba(37,99,235,.28),0 2px 8px rgba(15,23,42,.35);animation:v11GpsPulse 2s infinite}
+@keyframes v11GpsPulse{0%,100%{box-shadow:0 0 0 4px rgba(37,99,235,.32)}50%{box-shadow:0 0 0 11px rgba(37,99,235,.06)}}
+
+/* Shared Glass Modal Backdrop for v11 Popups (Bookmarks, Custom Spot, Multi-City, Nav Picker, Taxi Card) */
+.v11-backdrop{position:fixed;inset:0;z-index:3600;background:rgba(15,23,42,.52);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:16px}
+.v11-backdrop.open{display:flex}
+.v11-modal{width:min(560px,100%);max-height:min(86dvh,680px);background:rgba(248,251,255,.98);border:1.5px solid #BFDBFE;border-radius:22px;box-shadow:0 24px 60px rgba(15,23,42,.34);display:flex;flex-direction:column;overflow:hidden;animation:cpPop .18s cubic-bezier(.22,1,.36,1)}
+.v11-modal-hd{padding:13px 17px;background:linear-gradient(135deg,#0F172A 0%,#1D4ED8 70%,#0284C7 100%);color:#FFF;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.v11-modal-tt{font-size:15px;font-weight:900}
+.v11-modal-sub{font-size:11.2px;color:#DBEAFE;font-weight:700;margin-top:2px}
+.v11-modal-x{border:none;background:rgba(255,255,255,.18);color:#FFF;width:30px;height:30px;border-radius:9px;font-size:15px;font-weight:900;cursor:pointer;flex-shrink:0}
+.v11-modal-x:hover{background:rgba(255,255,255,.3)}
+.v11-modal-body{padding:14px 16px 18px;overflow-y:auto;display:flex;flex-direction:column;gap:11px}
+
+/* Fullscreen High-Contrast Taxi Wayfinding Card */
+.v11-taxi-modal{width:min(540px,100%);background:#FFF;border-radius:26px;overflow:hidden;box-shadow:0 28px 70px rgba(0,0,0,.45);border:2px solid #0F172A}
+.v11-taxi-top{background:#0F172A;color:#FFF;padding:14px 18px;display:flex;align-items:center;justify-content:space-between}
+.v11-taxi-say{font-size:14px;font-weight:900;color:#FDE047;letter-spacing:.03em}
+.v11-taxi-main{padding:24px 20px 22px;text-align:center;display:flex;flex-direction:column;gap:10px;background:#FFF}
+.v11-taxi-big{font-size:clamp(26px,6.5vw,40px);font-weight:900;color:#0F172A;line-height:1.22;word-break:break-word}
+.v11-taxi-local{font-size:clamp(20px,5vw,30px);font-weight:900;color:#1D4ED8;line-height:1.28;background:#EFF6FF;padding:10px 14px;border-radius:14px;border:1.5px solid #BFDBFE}
+.v11-taxi-addr{font-size:14px;font-weight:800;color:#475569;line-height:1.5}
+.v11-taxi-ft{padding:12px 18px 16px;background:#F8FAFC;border-top:1px solid #E2E8F0;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+
+/* 3-Map Navigation Picker */
+.v11-nav-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.v11-nav-card{text-decoration:none;border:1.4px solid #DBEAFE;background:#FFF;border-radius:14px;padding:12px 13px;display:flex;align-items:center;gap:10px;color:#0F172A;transition:all .15s;cursor:pointer}
+.v11-nav-card:hover{border-color:#2563EB;background:#EFF6FF;transform:translateY(-1px)}
+.v11-nav-ico{font-size:22px;flex-shrink:0}
+.v11-nav-nm{font-size:13.5px;font-weight:900}
+.v11-nav-sub{font-size:11px;font-weight:700;color:#64748B;margin-top:1px}
+
+/* Saved Trip Cards */
+.v11-saved-row{border:1.3px solid #E2ECF8;background:#FFF;border-radius:14px;padding:10px 13px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.v11-saved-row:hover{border-color:#93C5FD;background:#F8FBFF}
+.v11-preset-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.v11-preset-card{border:1.3px solid #DBEAFE;background:#FFF;border-radius:13px;padding:9px 11px;text-align:left;cursor:pointer;font-family:inherit;transition:all .15s}
+.v11-preset-card:hover{border-color:#4F46E5;background:#EEF2FF;transform:translateY(-1px)}
+
+/* Print-Only Clean Paginated PDF Itinerary Sheet */
+#v11-print-sheet{display:none}
+@media print {
+  @page { size: A4 portrait; margin: 12mm 12mm; }
+  html, body { width: auto !important; height: auto !important; overflow: visible !important; background: #FFF !important; color: #0F172A !important; }
+  #app, .cp-backdrop, .v11-backdrop, .ts-toast { display: none !important; }
+  #v11-print-sheet { display: block !important; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; color: #0F172A; line-height: 1.5; }
+  .vp-hdr{border-bottom:2.5px solid #1D4ED8;padding-bottom:10px;margin-bottom:12px}
+  .vp-tt{font-size:20px;font-weight:900;color:#0F172A}
+  .vp-meta{font-size:12px;color:#475569;margin-top:4px;font-weight:700}
+  .vp-grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+  .vp-box{border:1px solid #CBD5E1;border-radius:10px;padding:9px 11px;background:#F8FAFC;break-inside:avoid}
+  .vp-box-t{font-size:12.5px;font-weight:900;color:#1E3A8A;margin-bottom:5px}
+  .vp-li{font-size:11.5px;margin:2.5px 0}
+  .vp-day{border:1.2px solid #CBD5E1;border-radius:11px;padding:10px 12px;margin-bottom:11px;break-inside:avoid}
+  .vp-day-hd{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #E2E8F0;padding-bottom:5px;margin-bottom:6px}
+  .vp-day-tt{font-size:14px;font-weight:900;color:#1D4ED8}
+  .vp-day-sub{font-size:11.5px;color:#475569;font-weight:700}
+  .vp-row{display:flex;gap:10px;font-size:11.5px;padding:3px 0;border-bottom:1px dashed #F1F5F9}
+  .vp-row:last-child{border-bottom:none}
+  .vp-tm{width:84px;flex-shrink:0;font-weight:900;color:#1E3A8A;font-variant-numeric:tabular-nums}
+  .vp-nm{font-weight:800;color:#0F172A}
+  .vp-note{color:#475569;font-size:10.8px}
+}
+
+@media (max-width: 768px) {
+  .v11-backdrop{align-items:flex-end;padding:0}
+  .v11-modal,.v11-taxi-modal{width:100%;max-height:86dvh;border-radius:22px 22px 0 0}
+  .v11-nav-grid,.v11-preset-grid{grid-template-columns:1fr}
+  .v11-gps-banner{top:auto;bottom:148px;right:10px;left:10px;max-width:none}
+}

@@ -1,0 +1,17 @@
+{
+  "name": "小蓝无极缩放旅行活地图",
+  "short_name": "小蓝活地图",
+  "description": "全国3173市县与全球深度旅行攻略、西湖级景区微地图、分晚住宿、12306真车次与离线行程单",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#E8F1FA",
+  "theme_color": "#1D4ED8",
+  "icons": [
+    {
+      "src": "./cover.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg"
+    }
+  ]
+}
