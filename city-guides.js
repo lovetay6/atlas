@@ -2440,7 +2440,8 @@
         food: s.food,
         hl: s.hl,
         altGroup: s.altGroup || null,
-        fullDayOnly: Boolean(s.fullDayOnly)
+        fullDayOnly: Boolean(s.fullDayOnly),
+        ringLoop: Boolean(s.ringLoop)
       };
     });
 
@@ -2680,7 +2681,8 @@
         food: s.food,
         hl: s.hl,
         altGroup: s.altGroup || null,
-        fullDayOnly: Boolean(s.fullDayOnly)
+        fullDayOnly: Boolean(s.fullDayOnly),
+        ringLoop: Boolean(s.ringLoop)
       };
     });
 

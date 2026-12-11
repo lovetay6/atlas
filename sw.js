@@ -1,5 +1,5 @@
 /* Xiaolan Live Atlas v11 — Offline-Capable Service Worker (Network-First for Fresh Updates, Cache Fallback Offline) */
-const CACHE_NAME = 'xiaolan-atlas-v12-1';
+const CACHE_NAME = 'xiaolan-atlas-v12-2';
 const CORE_ASSETS = [
   './',
   './index.html',
