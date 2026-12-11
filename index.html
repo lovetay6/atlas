@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#1D4ED8">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="stylesheet" href="./leaflet.css">
-<link rel="stylesheet" href="./atlas-v11.css?v=16.0">
+<link rel="stylesheet" href="./atlas-v11.css?v=16.1">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{width:100%;height:100%;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;background:#E8F1FA;color:#0F172A}
@@ -1128,7 +1128,7 @@ button.ts-kpi-tile:hover{border-color:#2563EB;background:#EFF6FF;transform:trans
 <script src="./scenic-maps.js"></script>
 <script src="./transport-data.js"></script>
 <script src="./city-guides.js"></script>
-<script src="./atlas-v11.js?v=16.0"></script>
+<script src="./atlas-v11.js?v=16.1"></script>
 <script src="./hotel-ota.js?v=15.0"></script>
 <script>
 (function() {
@@ -8026,7 +8026,9 @@ button.ts-kpi-tile:hover{border-color:#2563EB;background:#EFF6FF;transform:trans
         routeDigest = fmtCompactChain(mNames);
       } else {
         const mainNames = (d.routeChain || []).map(x => x.name.split(/[·（(]/)[0]);
-        routeDigest = fmtCompactChain(mainNames) + (isRet && mainNames.length <= 5 ? ' → 返程赴站' : '');
+        routeDigest = mainNames.length
+          ? (fmtCompactChain(mainNames) + (isRet && mainNames.length <= 5 ? ' → 返程赴站' : ''))
+          : (isRet ? '自由拾遗 → 返程赴站' : '自由慢游与查漏补缺');
       }
 
       const routePickerHtml = routeOpts.length > 1 ? `
