@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#1D4ED8">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="stylesheet" href="./leaflet.css">
-<link rel="stylesheet" href="./atlas-v11.css?v=16.2">
+<link rel="stylesheet" href="./atlas-v11.css?v=17.0">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{width:100%;height:100%;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;background:#E8F1FA;color:#0F172A}
@@ -909,19 +909,7 @@ button.ts-kpi-tile:hover{border-color:#2563EB;background:#EFF6FF;transform:trans
   <div id="map"></div>
 
   <div class="top-hud">
-    <div class="brand-card">
-      <div class="bc-main">
-        <div class="bc-kicker"><span>XIAOLAN LIVE ATLAS</span><span class="bc-live">真·无极缩放 500km→2m</span></div>
-        <div class="bc-tt" id="ui-title"></div>
-        <div class="bc-meta">
-          <span id="ui-party"></span>
-          <span>·</span>
-          <span id="ui-date"></span>
-          <span>·</span>
-          <span id="ui-budget"></span>
-        </div>
-      </div>
-    </div>
+    <div class="trip-cmd-bar" id="trip-cmd-bar"></div>
     <div class="ctrl-cluster">
       <div class="glass-pill-bar" id="scope-bar">
         <button class="gp-btn" id="btn-scope-cn">🇨🇳 中国</button>
@@ -936,8 +924,6 @@ button.ts-kpi-tile:hover{border-color:#2563EB;background:#EFF6FF;transform:trans
       <div class="glass-pill-bar" id="earth-bar">
         <button class="gp-btn" id="btn-global-search" title="搜索全球任意地名、景点、街道或镜头 (快捷键 /)">🔍 搜全球</button>
         <button class="gp-btn" id="btn-cam-layer" title="在地图上显示/隐藏全国及全球实时监控摄像头图钉">📹 实景图层</button>
-        <button class="gp-btn" id="btn-radar-layer" title="叠加全球/全国近2小时实时降雨雷达动态云图">🌧️ 降雨</button>
-        <button class="gp-btn" id="btn-daynight" title="叠加地球实时晨昏线（白天/黑夜分界与太阳直射点）">🌗 晨昏</button>
         <button class="gp-btn feat-3d" id="btn-open-3d" title="切换至真 3D 球状地球与 60° 倾斜立体地形视图">🌐 3D地球</button>
       </div>
       <div class="glass-pill-bar">
@@ -958,17 +944,15 @@ button.ts-kpi-tile:hover{border-color:#2563EB;background:#EFF6FF;transform:trans
 
   <aside class="drawer" id="drawer">
     <div class="dw-hd">
-      <div class="dw-tabs">
-        <button class="dw-tab active" data-tab="spots">📍 景点定位</button>
-        <button class="dw-tab" data-tab="plan">🗓️ 行程·交通</button>
-        <button class="dw-tab" data-tab="transport" style="display:none">🚆 车次·航班</button>
-        <button class="dw-tab" data-tab="budget">🏨 住宿·预算</button>
+      <div class="v17-dw-title">
+        <div class="v17-dw-ttl">✨ 旅行攻略推荐</div>
+        <div class="v17-dw-sub" id="v17-dw-sub">点选目的地确定终点，配齐信息后进入行程</div>
       </div>
       <button class="dw-close" id="btn-close-dw" title="收起面板看全屏地图"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 3L11 11M11 3L3 11" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
     </div>
     <div class="dw-body" id="dw-body"></div>
   </aside>
-  <button class="reopen-btn" id="btn-open-dw">📋 展开攻略与景点定位</button>
+  <button class="reopen-btn" id="btn-open-dw">✨ 展开旅行攻略推荐</button>
 
   <div class="cp-backdrop" id="cp-backdrop" role="dialog" aria-modal="true">
     <div class="cp-modal" id="cp-modal">
@@ -1079,7 +1063,7 @@ button.ts-kpi-tile:hover{border-color:#2563EB;background:#EFF6FF;transform:trans
           </div>
           <div class="cp-hot-grid" id="tc-party-presets" style="margin-top:6px"></div>
         </div>
-        <button class="tc-apply-btn" id="tc-apply">✓ 应用出行时间与人数（实时重算路线、天气与预算）</button>
+        <button class="tc-apply-btn" id="tc-apply">✓ 确认出行时间与人数（实时联动天气与预算）</button>
       </div>
     </div>
   </div>
@@ -1100,14 +1084,6 @@ button.ts-kpi-tile:hover{border-color:#2563EB;background:#EFF6FF;transform:trans
       <div class="cam-angle-bar" id="pip-angle-bar"></div>
       <span id="pip-stat" style="font-size:10.5px;font-weight:800;color:#93C5FD">1080P LIVE</span>
     </div>
-  </div>
-
-  <div class="radar-bar" id="radar-bar">
-    <button class="rb-btn" id="rb-play" title="播放/暂停降雨动态">⏸</button>
-    <span class="rb-lbl">🌧️ 实时降水雷达</span>
-    <input class="rb-slider" id="rb-slider" type="range" min="0" max="12" value="12">
-    <span class="rb-time" id="rb-time">加载中...</span>
-    <button class="rb-btn close" id="rb-close" title="关闭降雨图层"><svg width="10" height="10" viewBox="0 0 14 14" fill="none"><path d="M3 3L11 11M11 3L3 11" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
   </div>
 
   <!-- Dedicated 3-Level Centered Trip Workspace & Isolated Mini-Map Overlay -->
@@ -1301,10 +1277,11 @@ button.ts-kpi-tile:hover{border-color:#2563EB;background:#EFF6FF;transform:trans
   const DATA = loadTripPayload();
   if (DATA.title) document.title = DATA.title + ' · 无极缩放活地图';
 
-  document.getElementById('ui-title').textContent = DATA.title || '无极缩放旅行活地图';
-  document.getElementById('ui-party').textContent = DATA.partyLabel || '';
-  document.getElementById('ui-date').textContent = DATA.dateSpan || '';
-  document.getElementById('ui-budget').textContent = DATA.budgetSummary || '';
+  const _setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+  _setTxt('ui-title', DATA.title || '无极缩放旅行活地图');
+  _setTxt('ui-party', DATA.partyLabel || '');
+  _setTxt('ui-date', DATA.dateSpan || '');
+  _setTxt('ui-budget', DATA.budgetSummary || '');
 
   const esc = s => String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
@@ -1401,6 +1378,38 @@ button.ts-kpi-tile:hover{border-color:#2563EB;background:#EFF6FF;transform:trans
     tripState.baseCity = tripState.extraLegs[0].city;
     tripState.baseDays = tripState.extraLegs[0].days;
   }
+  const hasUrlFrom = Boolean((initHsp.get('from') || '').trim());
+  const hasUrlTo = Boolean((initHsp.get('to') || '').trim());
+  const hasUrlDate = /^\d{4}-\d{2}-\d{2}$/.test(initHsp.get('date') || '');
+  const hasUrlDays = Boolean(initHsp.get('days') && Number(initHsp.get('days')) > 0);
+  const hasUrlPeople = Boolean(initHsp.get('people') && Number(initHsp.get('people')) > 0);
+  const hasUrlRooms = Boolean(initHsp.get('rooms') && Number(initHsp.get('rooms')) > 0);
+  const isRobotDeepLink = Boolean(hasUrlTo && (initUrlCustom.lt || initUrlCustom.via));
+
+  const tripConfirmState = {
+    origin: Boolean(tripState.customOrigin || (DATA.activeHubKey && DATA.activeHubKey !== 'none') || hasUrlFrom),
+    dest: Boolean(hasUrlTo),
+    dates: Boolean(hasUrlDate || hasUrlDays || isRobotDeepLink),
+    party: Boolean(hasUrlPeople || hasUrlRooms || isRobotDeepLink)
+  };
+  let activeRegionFilter = 'all';
+  let dwRecSearchKw = '';
+
+  function isOriginConfirmed() {
+    return Boolean(tripState.customOrigin || (DATA.activeHubKey && DATA.activeHubKey !== 'none'));
+  }
+  function isTripReadyToEnter() {
+    return Boolean(isOriginConfirmed() && tripState.dest && tripConfirmState.dest && tripConfirmState.dates && tripConfirmState.party);
+  }
+  function getMissingTripFields() {
+    const miss = [];
+    if (!isOriginConfirmed()) miss.push({ key: 'origin', label: '出发城市' });
+    if (!tripState.dest || !tripConfirmState.dest) miss.push({ key: 'dest', label: '目的地' });
+    if (!tripConfirmState.dates) miss.push({ key: 'dates', label: '出行日期与天数' });
+    if (!tripConfirmState.party) miss.push({ key: 'party', label: '同行人数与间数' });
+    return miss;
+  }
+
   function buildAtlasHash(basePath, overrides) {
     const o = Object.assign({}, overrides || {});
     const p = new URLSearchParams();
@@ -1408,14 +1417,22 @@ button.ts-kpi-tile:hover{border-color:#2563EB;background:#EFF6FF;transform:trans
     if (fromVal && fromVal !== 'none') p.set('from', fromVal);
     const toVal = ('to' in o) ? o.to : (tripState.dest ? tripState.dest.paramStr : '');
     if (toVal) p.set('to', toVal);
-    const dtVal = ('date' in o) ? o.date : tripState.startDate;
-    if (dtVal) p.set('date', dtVal);
-    const dyVal = ('days' in o) ? o.days : tripState.days;
-    if (dyVal) p.set('days', String(dyVal));
-    const ppVal = ('people' in o) ? o.people : tripState.people;
-    if (ppVal) p.set('people', String(ppVal));
-    const rmVal = ('rooms' in o) ? o.rooms : tripState.rooms;
-    if (rmVal) p.set('rooms', String(rmVal));
+    if ('date' in o || tripConfirmState.dates) {
+      const dtVal = ('date' in o) ? o.date : tripState.startDate;
+      if (dtVal) p.set('date', dtVal);
+    }
+    if ('days' in o || tripConfirmState.dates) {
+      const dyVal = ('days' in o) ? o.days : tripState.days;
+      if (dyVal) p.set('days', String(dyVal));
+    }
+    if ('people' in o || tripConfirmState.party) {
+      const ppVal = ('people' in o) ? o.people : tripState.people;
+      if (ppVal) p.set('people', String(ppVal));
+    }
+    if ('rooms' in o || tripConfirmState.party) {
+      const rmVal = ('rooms' in o) ? o.rooms : tripState.rooms;
+      if (rmVal) p.set('rooms', String(rmVal));
+    }
     // Persist user's customized stay, transport, pace, day order & spot picks into shareable URL!
     if (toVal && typeof activeCityGuide !== 'undefined' && activeCityGuide && !('to' in o && !o.to)) {
       const ck = activeCityGuide.key;
@@ -1923,7 +1940,7 @@ button.ts-kpi-tile:hover{border-color:#2563EB;background:#EFF6FF;transform:trans
     const camBtn = `<button class="pop-btn cam" onclick="window.__openLiveCam(${m.lat},${m.lng},${safeNmJs},${Boolean(m.wgs)})">📹 实景</button>`;
     const d3Btn = `<button class="pop-btn d3" onclick="window.__open3DView(${m.lat},${m.lng},15.2,${safeNmJs},${Boolean(m.wgs)})">🧊 3D</button>`;
     const setDestBtn = (!m.is_hotel && (DATA.isChinaMaster || DATA.isWorldMaster))
-      ? `<button class="pop-btn dest" onclick="window.__setDestPoint(${safeNmJs},${m.lat},${nLng},${Boolean(m.wgs)},${JSON.stringify(String(m.meta || '')).replace(/"/g, '&quot;')})">🎯 全城攻略</button>`
+      ? `<button class="pop-btn dest" onclick="window.__setDestPoint(${safeNmJs},${m.lat},${nLng},${Boolean(m.wgs)},${JSON.stringify(String(m.meta || '')).replace(/"/g, '&quot;')})">🎯 设为终点</button>`
       : '';
     const wxId = 'pop-wx-' + Math.abs(Math.round(m.lat * 10000)) + '-' + Math.abs(Math.round(nLng * 10000));
     const subs = getSubLandmarks(m);
@@ -2034,13 +2051,15 @@ button.ts-kpi-tile:hover{border-color:#2563EB;background:#EFF6FF;transform:trans
       if (!m.wgs) dualCoordTargets.push(useW => mk.setLatLng(useW ? pair.wPt : pair.gPt));
       const dir = tipDirs[idx % tipDirs.length];
       const off = dir === 'top' ? [0, -20] : (dir === 'bottom' ? [0, 20] : (dir === 'right' ? [20, 0] : [-20, 0]));
-      const tipCls = (!m.is_hotel && DATA.scaleMode === 'city') ? 'glass-tip city-sight-tip' : 'glass-tip';
+      const tipCls = (!m.is_hotel && DATA.scaleMode === 'city')
+        ? 'glass-tip city-sight-tip'
+        : (((DATA.isChinaMaster || DATA.isWorldMaster) && !m.is_hotel) ? 'glass-tip macro-city-tip' : 'glass-tip');
       mk.bindTooltip(makeTooltipHtml(m), { permanent: true, direction: dir, offset: off, className: tipCls });
       mk.bindPopup(makePopupHtml(m, 20.0, isCoreParent), { maxWidth: 340 });
       mk.on('popupopen', () => { const el = mk.getTooltip() && mk.getTooltip().getElement(); if (el) el.classList.add('tip-suppressed'); });
-      mk.on('popupclose', () => { const el = mk.getTooltip() && mk.getTooltip().getElement(); if (el) el.classList.remove('tip-suppressed'); requestAnimationFrame(declutterCityTooltips); });
+      mk.on('popupclose', () => { const el = mk.getTooltip() && mk.getTooltip().getElement(); if (el) el.classList.remove('tip-suppressed'); requestAnimationFrame(() => { declutterCityTooltips(); declutterMacroTooltips(); }); });
       mk.on('mouseover', () => { const el = mk.getTooltip() && mk.getTooltip().getElement(); if (el) el.classList.remove('tip-collide-hide'); });
-      mk.on('mouseout', () => { requestAnimationFrame(declutterCityTooltips); });
+      mk.on('mouseout', () => { requestAnimationFrame(() => { declutterCityTooltips(); declutterMacroTooltips(); }); });
       mk.addTo(macroGroup);
       if (isCoreParent) coreParentMarker = mk;
       macroRegistry.push({ kind: 'marker', day: m.day, isHotel: m.is_hotel, marker: mk, data: m, pair, isCoreParent });
@@ -2188,7 +2207,8 @@ button.ts-kpi-tile:hover{border-color:#2563EB;background:#EFF6FF;transform:trans
       map.addLayer(routeLayer);
     }
     if (activeMicroMap && typeof declutterMicroTooltips === 'function') requestAnimationFrame(declutterMicroTooltips);
-    else if (activeCityGuide) requestAnimationFrame(declutterCityTooltips);
+    else if (activeCityGuide && tripStageLevel > 0) requestAnimationFrame(declutterCityTooltips);
+    else if ((DATA.isChinaMaster || DATA.isWorldMaster) && typeof declutterMacroTooltips === 'function') requestAnimationFrame(declutterMacroTooltips);
 
     if (DATA.originArc) {
       const isFarOut = (z <= 9.5);
@@ -2213,52 +2233,91 @@ button.ts-kpi-tile:hover{border-color:#2563EB;background:#EFF6FF;transform:trans
   map.on('zoomend', syncSemanticLOD);
   map.on('moveend', () => {
     if (activeMicroMap && typeof declutterMicroTooltips === 'function') requestAnimationFrame(declutterMicroTooltips);
-    else if (activeCityGuide) requestAnimationFrame(declutterCityTooltips);
+    else if (activeCityGuide && tripStageLevel > 0) requestAnimationFrame(declutterCityTooltips);
+    else if ((DATA.isChinaMaster || DATA.isWorldMaster) && typeof declutterMacroTooltips === 'function') requestAnimationFrame(declutterMacroTooltips);
   });
   syncSemanticLOD();
 
   const filterBar = document.getElementById('filter-bar');
+  const tripCmdBar = document.getElementById('trip-cmd-bar');
+
+  function getDestShortDisplay(dObj) {
+    if (!dObj) return '';
+    if (dObj.shortName) return dObj.shortName;
+    if (window.__CITY_GUIDES__) {
+      const raw = String(dObj.name || '').trim();
+      const hit = Object.values(window.__CITY_GUIDES__).find(g =>
+        g.key === raw || g.title === raw || raw.startsWith(g.title) ||
+        (Array.isArray(g.aliases) && g.aliases.some(a => raw === a || raw.startsWith(a)))
+      );
+      if (hit && hit.title) return hit.title;
+    }
+    return String(dObj.name || '');
+  }
+
+  function isMarkerSelectedDest(m) {
+    if (!m || m.is_hotel || !tripState.dest) return false;
+    const d = tripState.dest;
+    if (m.name === d.name) return true;
+    const dShort = getDestShortDisplay(d);
+    if (dShort && dShort.length >= 2 && (m.name === dShort || m.name.startsWith(dShort))) return true;
+    return Math.hypot(Number(m.lat) - Number(d.lat), normWgsLng(m.lng) - normWgsLng(d.lng)) < 0.22;
+  }
+
   function buildFilterChips() {
+    const cmdChips = [];
     const chips = [];
     if ((DATA.isChinaMaster || DATA.isWorldMaster) && DATA.regions) {
       const curHub = DATA.activeHubKey || 'none';
       const curShort = tripState.customOrigin ? tripState.customOrigin.name : (DATA.activeHubShort || (curHub !== 'none' ? curHub : ''));
       const curProv = tripState.customOrigin ? '' : (DATA.activeHubProv || '');
-      const hasOrigin = Boolean(tripState.customOrigin || (curHub !== 'none' && curShort));
+      const hasOrigin = isOriginConfirmed();
       const modeIcon = DATA.isWorldMaster ? '✈️' : '🚄';
-      const pureTxt = '🚩 出发：选城市';
       const provTag = (curProv && curProv !== curShort) ? `·${curProv}` : '';
-      const btnTxt = hasOrigin ? `${modeIcon} 出发：${curShort}${provTag} ▾` : `${pureTxt} ▾`;
-      chips.push(
+      const btnTxt = hasOrigin ? `${modeIcon} 出发：${curShort}${provTag} ▾` : '🚩 出发：选城市 ▾';
+      cmdChips.push(
         `<span class="fb-origin-wrap">` +
-        `<button class="fb-origin-btn${hasOrigin ? ' picked' : ''}" id="hub-origin-btn" title="点击搜索选择出发城市（中国 34 省 3,173 市县）">${esc(btnTxt)}</button>` +
+        `<button class="fb-origin-btn${hasOrigin ? ' picked' : ' is-pending'}" id="hub-origin-btn" title="点击搜索选择出发城市（中国 34 省 3,173 市县）">${esc(btnTxt)}</button>` +
         (hasOrigin ? `<button class="fb-origin-clear" id="hub-origin-clear" title="清除出发地"><svg width="11" height="11" viewBox="0 0 14 14" fill="none"><path d="M3 3L11 11M11 3L3 11" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/></svg></button>` : '') +
         `</span>`
       );
       if (hasOrigin && tripState.dest) {
-        chips.push(`<button class="fb-swap-btn" id="hub-swap-btn" title="互换出发地与终点">⇄</button>`);
+        cmdChips.push(`<button class="fb-swap-btn" id="hub-swap-btn" title="互换出发地与终点">⇄</button>`);
       }
       const dObj = tripState.dest;
-      const dDispNm = activeCityGuide ? activeCityGuide.title : (dObj ? (dObj.shortName || dObj.name) : '');
-      const destBtnTxt = dObj ? `🎯 终点：${dDispNm.length > 9 ? dDispNm.slice(0, 9) + '…' : dDispNm} ▾` : '🎯 终点：选目的地 ▾';
-      chips.push(
+      const dDispNm = activeCityGuide && tripStageLevel > 0 ? activeCityGuide.title : getDestShortDisplay(dObj);
+      const destBtnTxt = dObj ? `🎯 终点：${dDispNm.length > 8 ? dDispNm.slice(0, 8) + '…' : dDispNm} ▾` : '🎯 终点：选目的地 ▾';
+      cmdChips.push(
         `<span class="fb-origin-wrap">` +
-        `<button class="fb-dest-btn${dObj ? ' picked' : ''}" id="hub-dest-btn" title="点击搜索选择终点（支持全国 3,173 市县、全球 30 国、246 微地标及全球任意地点）">${esc(destBtnTxt)}</button>` +
-        (dObj ? `<button class="fb-origin-clear" id="hub-dest-clear" title="清除终点，恢复全景版图"><svg width="11" height="11" viewBox="0 0 14 14" fill="none"><path d="M3 3L11 11M11 3L3 11" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/></svg></button>` : '') +
+        `<button class="fb-dest-btn${dObj ? ' picked' : ' is-pending'}" id="hub-dest-btn" title="点击搜索或从左侧旅行攻略推荐确定终点">${esc(destBtnTxt)}</button>` +
+        (dObj ? `<button class="fb-origin-clear" id="hub-dest-clear" title="清除终点"><svg width="11" height="11" viewBox="0 0 14 14" fill="none"><path d="M3 3L11 11M11 3L3 11" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/></svg></button>` : '') +
         `</span>`
       );
       const endDateIso = addDaysIso(tripState.startDate, Math.max(0, tripState.days - 1));
-      const datePillTxt = tripState.days > 1 ? `📅 ${fmtMd(tripState.startDate)}~${fmtMd(endDateIso)} · ${tripState.days}天 ▾` : `📅 ${fmtMd(tripState.startDate)} · 1日游 ▾`;
-      chips.push(`<button class="fb-trip-btn" id="trip-time-btn" title="设置出行日期与游玩天数（联动对应日期天气与预算）">${esc(datePillTxt)}</button>`);
-      chips.push(`<button class="fb-trip-btn" id="trip-party-btn" title="设置同行人数与住宿房数（实时重算总预算与人均）">👥 ${tripState.people}人·${tripState.rooms}间 ▾</button>`);
+      const datePillTxt = tripConfirmState.dates
+        ? (tripState.days > 1 ? `📅 ${fmtMd(tripState.startDate)}~${fmtMd(endDateIso)} · ${tripState.days}天 ▾` : `📅 ${fmtMd(tripState.startDate)} · 1日游 ▾`)
+        : '📅 请选日期/天数 ▾';
+      const partyPillTxt = tripConfirmState.party
+        ? `👥 ${tripState.people}人·${tripState.rooms}间 ▾`
+        : '👥 请选人数/间数 ▾';
+      cmdChips.push(`<button class="fb-trip-btn${tripConfirmState.dates ? ' is-confirmed' : ' is-pending'}" id="trip-time-btn" title="设置出行日期与游玩天数（确定后才能进入行程）">${esc(datePillTxt)}</button>`);
+      cmdChips.push(`<button class="fb-trip-btn${tripConfirmState.party ? ' is-confirmed' : ' is-pending'}" id="trip-party-btn" title="设置同行人数与住宿房数（确定后才能进入行程）">${esc(partyPillTxt)}</button>`);
 
-      if (tripState.dest && tripStageLevel === 0) {
-        chips.push(`<button class="fb-chip scenic-jump" id="fb-reopen-trip">📋 进入${esc(dDispNm.length > 6 ? dDispNm.slice(0, 6) : dDispNm)}行程 →</button>`);
+      if (tripStageLevel === 0) {
+        const ready = isTripReadyToEnter();
+        const miss = getMissingTripFields();
+        const enterTitle = ready
+          ? '已全部确定，点击进入完整行程总览与每日地图'
+          : `请先确定：${miss.map(x => x.label).join('、')}`;
+        cmdChips.push(
+          `<button class="fb-chip v17-enter-btn ${ready ? 'is-ready' : 'is-locked'}" id="fb-reopen-trip" aria-disabled="${ready ? 'false' : 'true'}" title="${esc(enterTitle)}">${ready ? '📋 进入行程 →' : '🔒 进入行程 →'}</button>`
+        );
       }
+
       if (activeMicroMap && activeCityGuide && tripStageLevel === 0) {
+        cmdChips.length = 0;
         const backDayLbl = (activeCityDayFilter && activeCityDayFilter !== 'all' && activeCityDayFilter !== '0')
           ? `Day ${activeCityDayFilter}` : '全城';
-        chips.length = 0; // Keep Micro-Map top bar strictly 1 ultra-clean row!
         chips.push(`<button class="fb-chip scenic-jump" id="fb-exit-micro">← 返回${esc(activeCityGuide.title)} ${backDayLbl}</button>`);
         (activeCityGuide.scenicMaps || []).forEach(sm => {
           chips.push(`<button class="fb-chip${activeMicroMap.id === sm.id ? ' active' : ''}" data-microid="${esc(sm.id)}">${esc(sm.icon)} ${esc(sm.shortTitle)}</button>`);
@@ -2266,9 +2325,9 @@ button.ts-kpi-tile:hover{border-color:#2563EB;background:#EFF6FF;transform:trans
         chips.push(`<button class="fb-chip exit-dest" id="fb-exit-dest">↩ ${DATA.isWorldMaster ? '全球30国' : '全国28城'}</button>`);
       } else {
         const allLbl = DATA.isWorldMaster ? '🌍 全球30国全览' : '🌏 全国28城全览';
-        chips.push(`<button class="fb-chip active" data-day="all">${allLbl}</button>`);
+        chips.push(`<button class="fb-chip${activeRegionFilter === 'all' ? ' active' : ''}" data-day="all">${allLbl}</button>`);
         DATA.regions.forEach(r => {
-          chips.push(`<button class="fb-chip" data-day="${r.id}"><i class="dot" style="background:${r.color}"></i>${esc(r.name)}</button>`);
+          chips.push(`<button class="fb-chip${String(activeRegionFilter) === String(r.id) ? ' active' : ''}" data-day="${r.id}"><i class="dot" style="background:${r.color}"></i>${esc(r.name)}</button>`);
         });
         if (sessionStorage.getItem('__prev_trip_hash__')) {
           chips.push(`<button class="fb-chip scenic-jump" data-action="back-trip">↩ 返回刚才城市行程</button>`);
@@ -2290,6 +2349,7 @@ button.ts-kpi-tile:hover{border-color:#2563EB;background:#EFF6FF;transform:trans
         chips.push(`<button class="fb-chip" data-action="nation">🚄 看${esc(DATA.origin)}→${esc(DATA.dest)}跨城全貌</button>`);
       }
     }
+    if (tripCmdBar) tripCmdBar.innerHTML = cmdChips.join('');
     filterBar.innerHTML = chips.join('');
 
     const hubBtn = document.getElementById('hub-origin-btn');
@@ -2300,6 +2360,7 @@ button.ts-kpi-tile:hover{border-color:#2563EB;background:#EFF6FF;transform:trans
     if (hubClr) {
       hubClr.addEventListener('click', () => {
         tripState.customOrigin = null;
+        tripConfirmState.origin = false;
         applyOriginSelection('none');
       });
     }
@@ -2364,6 +2425,7 @@ button.ts-kpi-tile:hover{border-color:#2563EB;background:#EFF6FF;transform:trans
         filterBar.querySelectorAll('.fb-chip[data-day]').forEach(b => b.classList.remove('active'));
         ch.classList.add('active');
         const dVal = ch.dataset.day;
+        activeRegionFilter = dVal || 'all';
         const fitPts = [];
         macroRegistry.forEach(item => {
           const keep = (dVal === 'all') || item.isHotel || (String(item.day) === dVal);
@@ -2378,9 +2440,11 @@ button.ts-kpi-tile:hover{border-color:#2563EB;background:#EFF6FF;transform:trans
             item.layers.forEach(l => keep && (dVal === 'all' || String(item.day) === dVal) ? macroGroup.addLayer(l) : macroGroup.removeLayer(l));
           }
         });
+        if (typeof renderTab === 'function') renderTab('spots');
         if (dVal === 'all') fitDefaultView();
         else if (fitPts.length >= 2) map.flyToBounds(L.latLngBounds(fitPts), Object.assign({ maxZoom: DATA.isWorldMaster ? 5.2 : (DATA.isChinaMaster ? 7.2 : 14.5), duration: 0.8 }, getFitPadding()));
         else if (fitPts.length === 1) map.flyTo(fitPts[0], 11.5, { duration: 0.8 });
+        if (typeof declutterMacroTooltips === 'function') setTimeout(declutterMacroTooltips, 380);
       });
     });
   }
@@ -2400,6 +2464,9 @@ button.ts-kpi-tile:hover{border-color:#2563EB;background:#EFF6FF;transform:trans
   function applyOriginSelection(paramKey) {
     closeCityPicker();
     tripState.customOrigin = null;
+    if (tripStageLevel === 0) {
+      try { sessionStorage.setItem('__v17_stay_map__', '1'); } catch (_) {}
+    }
     const baseH = DATA.isWorldMaster ? '#world' : '#china';
     const nextHash = buildAtlasHash(baseH, { from: (paramKey && paramKey !== 'none') ? paramKey : '' });
     if (location.hash === nextHash) return;
@@ -2556,7 +2623,9 @@ button.ts-kpi-tile:hover{border-color:#2563EB;background:#EFF6FF;transform:trans
     }
   }
   syncHudLayout();
+  requestAnimationFrame(syncHudLayout);
   window.addEventListener('resize', syncHudLayout);
+  window.addEventListener('load', syncHudLayout);
 
   document.getElementById('btn-zin').addEventListener('click', () => map.zoomIn(1));
   document.getElementById('btn-zout').addEventListener('click', () => map.zoomOut(1));
@@ -3634,7 +3703,82 @@ button.ts-kpi-tile:hover{border-color:#2563EB;background:#EFF6FF;transform:trans
       renderCityGuideTab(tab);
       return;
     }
-    if (tab === 'spots') {
+    if (tab === 'spots' || DATA.isChinaMaster || DATA.isWorldMaster) {
+      if (DATA.isChinaMaster || DATA.isWorldMaster) {
+        const allRecs = ((DATA.macro && DATA.macro.markers) || [])
+          .map((m, origIdx) => ({ m, origIdx }))
+          .filter(x => !x.m.is_hotel);
+        const regionRecs = (activeRegionFilter === 'all')
+          ? allRecs
+          : allRecs.filter(x => String(x.m.day) === String(activeRegionFilter));
+        const kw = (dwRecSearchKw || '').trim().toLowerCase();
+        const filteredRecs = kw
+          ? regionRecs.filter(x => `${x.m.name} ${x.m.tag || ''} ${x.m.meta || ''} ${x.m.food || ''}`.toLowerCase().includes(kw))
+          : regionRecs;
+        const dwSubEl = document.getElementById('v17-dw-sub');
+        if (dwSubEl) {
+          const dShort = tripState.dest ? getDestShortDisplay(tripState.dest) : '';
+          dwSubEl.textContent = dShort
+            ? `已选终点：${dShort} · 共 ${filteredRecs.length} 条精选攻略`
+            : `点击任意攻略卡片确定终点 · 共 ${filteredRecs.length} 处`;
+        }
+        let html = `
+          <div class="v17-dw-search-box">
+            <span class="v17-dw-search-ico">🔍</span>
+            <input class="v17-dw-search" id="v17-dw-search" type="text" autocomplete="off" value="${esc(dwRecSearchKw)}" placeholder="筛选推荐攻略（如 杭州、黄山、大理、东京...）">
+            <button class="v17-dw-sclear${dwRecSearchKw ? ' show' : ''}" id="v17-dw-sclear" title="清空">✕</button>
+          </div>`;
+        if (!filteredRecs.length) {
+          html += `<div class="cp-empty" style="padding:18px 8px">当前筛选暂无匹配推荐，可直接搜索全球任意目的地</div>`;
+        } else {
+          filteredRecs.forEach(({ m, origIdx }) => {
+            const isSel = isMarkerSelectedDest(m);
+            html += `
+              <div class="v17-rcard${isSel ? ' selected' : ''}" data-rec-idx="${origIdx}">
+                <div class="v17-rc-top">
+                  <span class="si-badge" style="background:${m.color}">${esc(m.tag)}</span>
+                  <span class="si-name">${esc(m.name)}</span>
+                  <span class="v17-rc-act">${isSel ? '✓ 已设为终点' : '设为终点'}</span>
+                </div>
+                ${m.meta ? `<div class="si-meta" style="margin-bottom:0">${esc(m.meta)}</div>` : ''}
+                ${m.food ? `<div class="si-food">🍜 ${esc(m.food)}</div>` : ''}
+              </div>`;
+          });
+        }
+        html += `<button class="v17-dw-more" id="v17-dw-more-dest">🔍 没找到心仪城市？搜索全国 3,173 市县或全球任意地点 →</button>`;
+        dwBody.innerHTML = html;
+
+        const rInp = document.getElementById('v17-dw-search');
+        const rClr = document.getElementById('v17-dw-sclear');
+        if (rInp) {
+          rInp.addEventListener('input', () => {
+            dwRecSearchKw = rInp.value;
+            const pos = rInp.selectionStart || rInp.value.length;
+            renderTab('spots');
+            const nxt = document.getElementById('v17-dw-search');
+            if (nxt) { nxt.focus(); try { nxt.setSelectionRange(pos, pos); } catch (_) {} }
+          });
+        }
+        if (rClr) {
+          rClr.addEventListener('click', () => {
+            dwRecSearchKw = '';
+            renderTab('spots');
+          });
+        }
+        const moreBtn = document.getElementById('v17-dw-more-dest');
+        if (moreBtn) moreBtn.addEventListener('click', () => window.__openDestPicker && window.__openDestPicker());
+
+        dwBody.querySelectorAll('.v17-rcard[data-rec-idx]').forEach(el => {
+          el.addEventListener('click', () => {
+            const m = DATA.macro && DATA.macro.markers && DATA.macro.markers[Number(el.dataset.recIdx)];
+            if (!m) return;
+            if (window.innerWidth <= 768) closeDrawer();
+            window.__setDestPoint(m.name, m.lat, normWgsLng(m.lng), Boolean(m.wgs), m.meta || '', false);
+          });
+        });
+        return;
+      }
+
       let html = '';
       if (hasBothScales && DATA.scenic) {
         html += `<div class="sec-label"><span>🔍 ${esc(DATA.scenic.title)}（点选飞至 20m 街景）</span><span style="color:#0284C7;cursor:pointer" onclick="window.__flyCoreScenic()">全览放大 →</span></div>`;
@@ -3657,13 +3801,6 @@ button.ts-kpi-tile:hover{border-color:#2563EB;background:#EFF6FF;transform:trans
         html += `<div class="sec-label"><span>📍 地图坐标点（点击自动飞跃定位）</span><span>共 ${listSrc.length} 处</span></div>`;
         listSrc.forEach((m, i) => {
           const pCls = m.is_hotel ? 'si-price hotel' : (m.is_free ? 'si-price free' : 'si-price');
-          const subs = getSubLandmarks(m);
-          const safeNmJs = JSON.stringify(String(m.name || '')).replace(/"/g, '&quot;');
-          const nLng = normWgsLng(m.lng);
-          const deepGuideBtn = (!m.is_hotel && (DATA.isChinaMaster || DATA.isWorldMaster))
-            ? `<button class="si-sub-chip" style="background:linear-gradient(135deg,#059669,#0284C7);color:#FFF;border-color:#059669" onclick="event.stopPropagation();window.__setDestPoint(${safeNmJs},${m.lat},${nLng},${Boolean(m.wgs)},${JSON.stringify(String(m.meta || '')).replace(/"/g, '&quot;')})">🎯 展开全城攻略 →</button>`
-            : '';
-          const subsHtml = (subs.length || deepGuideBtn) ? `<div class="si-subs">${deepGuideBtn}${subs.map((s, si) => `<button class="si-sub-chip" onclick="event.stopPropagation();window.__flySubLandmark(${safeNmJs},${si})">📍${esc(s.name)}</button>`).join('')}</div>` : '';
           html += `
             <div class="spot-item" data-kind="${isPureScenic ? 'scenic' : 'macro'}" data-idx="${i}">
               <div class="si-top">
@@ -3673,7 +3810,6 @@ button.ts-kpi-tile:hover{border-color:#2563EB;background:#EFF6FF;transform:trans
               </div>
               ${m.meta ? `<div class="si-meta">${esc(m.meta)}</div>` : ''}
               ${m.food ? `<div class="si-food">🍜 ${esc(m.food)}</div>` : ''}
-              ${subsHtml}
             </div>`;
         });
       }
@@ -3704,7 +3840,7 @@ button.ts-kpi-tile:hover{border-color:#2563EB;background:#EFF6FF;transform:trans
             const rec = macroRegistry.find(r => r.kind === 'marker' && r.data === m);
             if (m && rec) {
               if (window.innerWidth <= 768) closeDrawer();
-              const targetZ = DATA.isWorldMaster ? (m.is_hotel ? 4.5 : 13.5) : (DATA.scaleMode === 'nationwide' ? 11.5 : (DATA.scaleMode === 'province' ? 13.5 : (rec.isCoreParent ? 16.5 : 16.2)));
+              const targetZ = DATA.scaleMode === 'province' ? 13.5 : (rec.isCoreParent ? 16.5 : 16.2);
               map.flyTo(rec.pair.cur(), targetZ, { duration: 0.85 });
               if (!(rec.isCoreParent && targetZ >= 14.5)) setTimeout(() => rec.marker.openPopup(), 450);
             }
@@ -4609,19 +4745,19 @@ button.ts-kpi-tile:hover{border-color:#2563EB;background:#EFF6FF;transform:trans
       try { history.replaceState(null, '', nextH); } catch (_) {}
 
       if (activeMicroMap) {
-        document.getElementById('ui-title').textContent = `${activeMicroMap.icon} ${activeMicroMap.title}`;
+        _setTxt('ui-title', `${activeMicroMap.icon} ${activeMicroMap.title}`);
         document.title = activeMicroMap.title + ' · 高倍景区小地图';
       } else if (activeCityGuide && tripStageLevel > 0) {
         const cTitle = `${oObj ? oObj.name + ' → ' : ''}${activeCityGuide.title} · ${durTxt}全城攻略（${activeCityGuide.spots.length}处景点）`;
-        document.getElementById('ui-title').textContent = cTitle;
+        _setTxt('ui-title', cTitle);
         document.title = cTitle + ' · 无极缩放活地图';
       } else {
-        document.getElementById('ui-title').textContent = DATA.title || '无极缩放旅行活地图';
+        _setTxt('ui-title', DATA.title || '无极缩放旅行活地图');
         document.title = (DATA.title || '小蓝全域无极缩放活地图') + ' · 无极缩放活地图';
       }
-      document.getElementById('ui-party').textContent = `${tripState.people}人同行 · ${tripState.rooms}间房`;
-      document.getElementById('ui-date').textContent = `${fmtMd(tripState.startDate)}~${fmtMd(endIso)} (${durTxt})`;
-      document.getElementById('ui-budget').textContent = `${tripState.people}人估 ¥${bg.groupTot.toLocaleString()}（人均 ¥${bg.ppTot.toLocaleString()}）`;
+      _setTxt('ui-party', `${tripState.people}人同行 · ${tripState.rooms}间房`);
+      _setTxt('ui-date', `${fmtMd(tripState.startDate)}~${fmtMd(endIso)} (${durTxt})`);
+      _setTxt('ui-budget', `${tripState.people}人估 ¥${bg.groupTot.toLocaleString()}（人均 ¥${bg.ppTot.toLocaleString()}）`);
       DATA.budget = {
         nPeople: bg.P, groupTot: bg.groupTot, ppTot: bg.ppTot,
         usedMode: bg.usedMode,
@@ -4822,6 +4958,40 @@ button.ts-kpi-tile:hover{border-color:#2563EB;background:#EFF6FF;transform:trans
       if (!el) return;
       el.classList.remove('tip-collide-hide');
       if (el.classList.contains('tip-suppressed')) return;
+      const rect = el.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const box = { l: rect.left - padX, r: rect.right + padX, t: rect.top - padY, b: rect.bottom + padY };
+      const hit = placed.some(p => !(box.r < p.l || box.l > p.r || box.b < p.t || box.t > p.b));
+      if (hit) el.classList.add('tip-collide-hide');
+      else placed.push(box);
+    });
+  }
+
+  function declutterMacroTooltips() {
+    if (tripStageLevel > 0 || activeMicroMap || (!DATA.isChinaMaster && !DATA.isWorldMaster)) return;
+    if (!macroRegistry.length) return;
+    const placed = [];
+    const padX = 4, padY = 3;
+    const ordered = macroRegistry
+      .filter(r => r.kind === 'marker' && map.hasLayer(r.marker))
+      .slice()
+      .sort((a, b) => {
+        const pa = (a.isHotel ? 3 : (isMarkerSelectedDest(a.data) ? 2 : 0));
+        const pb = (b.isHotel ? 3 : (isMarkerSelectedDest(b.data) ? 2 : 0));
+        return pb - pa;
+      });
+    ordered.forEach(r => {
+      const tip = r.marker.getTooltip();
+      if (tip && typeof tip.update === 'function') tip.update();
+      const el = tip && tip.getElement();
+      if (!el) return;
+      el.classList.remove('tip-collide-hide');
+      if (el.classList.contains('tip-suppressed')) return;
+      // If a destination focus pin is shown on routeLayer, hide duplicate underlying macro tooltip for the exact same city
+      if (tripState.dest && isMarkerSelectedDest(r.data)) {
+        el.classList.add('tip-collide-hide');
+        return;
+      }
       const rect = el.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
       const box = { l: rect.left - padX, r: rect.right + padX, t: rect.top - padY, b: rect.bottom + padY };
@@ -8134,11 +8304,6 @@ button.ts-kpi-tile:hover{border-color:#2563EB;background:#EFF6FF;transform:trans
               <button class="v13-meta-btn" onclick="window.__openTripCfg()" title="修改出发日期、天数与人数">📅 ${fmtMd(tripState.startDate)}–${fmtMd(endIso)} · ${tripState.people}人${tripState.rooms}间 ▾</button>
             </div>
             <div class="v13-mh-right">
-              <div class="v13-pace" title="一键调整全天节奏松紧">
-                <button class="v13-pbtn${tripPaceMode === 'relaxed' ? ' active' : ''}" onclick="window.__tsSetPace('relaxed')">轻松</button>
-                <button class="v13-pbtn${tripPaceMode === 'normal' ? ' active' : ''}" onclick="window.__tsSetPace('normal')">标准</button>
-                <button class="v13-pbtn${tripPaceMode === 'rush' ? ' active' : ''}" onclick="window.__tsSetPace('rush')">暴走</button>
-              </div>
               <button class="v13-act-btn" onclick="window.__v11OpenMultiCity()">🚄 多城串游</button>
               <div class="v13-more-wrap">
                 <button class="v13-act-btn pri" onclick="window.__v13ToggleMoreMenu(event)">📤 分享与工具 ▾</button>
@@ -8875,11 +9040,83 @@ button.ts-kpi-tile:hover{border-color:#2563EB;background:#EFF6FF;transform:trans
     renderTripStage();
   }
 
+  function renderBigMapDestPreview(shouldFit) {
+    routeLayer.clearLayers();
+    routeDualListeners = [];
+    if (routeCardEl) routeCardEl.classList.remove('open', 'compact-city', 'rc-minimized');
+    const dObj = tripState.dest;
+    document.body.classList.toggle('v17-has-dest', Boolean(dObj && tripStageLevel === 0));
+    if (!dObj) {
+      if (typeof declutterMacroTooltips === 'function') requestAnimationFrame(declutterMacroTooltips);
+      return;
+    }
+    const oObj = getActiveOriginObj();
+    const dViewLng = toViewLng(dObj.lng);
+    const dNLng = normWgsLng(dObj.lng);
+    const dIsForeign = Boolean(dObj.isWgs || outOfChina(dObj.lat, dNLng));
+    const dDisp = getDestShortDisplay(dObj) || dObj.name;
+    const dPair = resolvePair(dObj.lat, dViewLng, Boolean(dObj.isWgs));
+    const dPin = L.marker(dPair.cur(), { icon: makePinIcon('终', '#059669', false), zIndexOffset: 820 }).addTo(routeLayer);
+    dPin.bindTooltip(`<div class="gt-hd"><span class="gt-tag" style="background:#059669">已选终点</span><span class="gt-nm">${esc(dDisp)}</span></div>`, { permanent: true, direction: 'top', offset: [0, -20], className: 'glass-tip v17-focus-tip' });
+    if (!dObj.isWgs) routeDualListeners.push(useW => dPin.setLatLng(useW ? dPair.wPt : dPair.gPt));
+
+    if (oObj) {
+      const oViewLng = toViewLng(oObj.lng);
+      const oNLng = normWgsLng(oObj.lng);
+      const oPair = resolvePair(oObj.lat, oViewLng, Boolean(oObj.isWgs));
+      const oPin = L.marker(oPair.cur(), { icon: makePinIcon('发', '#6D28D9', false), zIndexOffset: 810 }).addTo(routeLayer);
+      oPin.bindTooltip(`<div class="gt-hd"><span class="gt-tag" style="background:#6D28D9">出发</span><span class="gt-nm">${esc(oObj.name)}</span></div>`, { permanent: true, direction: 'top', offset: [0, -20], className: 'glass-tip v17-origin-tip' });
+      if (!oObj.isWgs) routeDualListeners.push(useW => oPin.setLatLng(useW ? oPair.wPt : oPair.gPt));
+
+      const oWgs = (oObj.isWgs || outOfChina(oObj.lat, oNLng)) ? [oObj.lat, oNLng] : gcj02ToWgs84(oObj.lat, oNLng);
+      const dWgs = dIsForeign ? [dObj.lat, dNLng] : gcj02ToWgs84(dObj.lat, dNLng);
+      const isIntl = outOfChina(oObj.lat, oNLng) || dIsForeign;
+      const km = window.__HAVERSINE_KM__
+        ? Math.round(window.__HAVERSINE_KM__(oWgs[0], oWgs[1], dWgs[0], dWgs[1]))
+        : Math.round(Math.hypot(oWgs[0] - dWgs[0], oWgs[1] - dWgs[1]) * 111);
+      const gcPts = makeGreatCircleArc(oPair.cur()[0], oPair.cur()[1], dPair.cur()[0], dPair.cur()[1], 44);
+      addStyledLeg(routeLayer, gcPts, isIntl ? '#2563EB' : '#059669', true, true);
+      const midPt = gcPts[Math.floor(gcPts.length / 2)];
+      if (midPt && km > 15) {
+        const modeTxt = (!isIntl && km <= 1400)
+          ? `🚄 高铁约 ${Math.max(0.5, (km * 1.18) / 250 + 0.25).toFixed(1)}h · ${km.toLocaleString()}km`
+          : `✈️ 直飞约 ${Math.max(1.2, km / 790 + 0.7).toFixed(1)}h · ${km.toLocaleString()}km`;
+        L.marker(midPt, {
+          interactive: false,
+          zIndexOffset: 800,
+          icon: L.divIcon({ className: '', iconSize: [0, 0], html: `<div class="v17-arc-pill" style="transform:translate(-50%,-50%)">${esc(modeTxt)}</div>` })
+        }).addTo(routeLayer);
+      }
+      if (shouldFit) {
+        const pad = getFitPadding();
+        map.flyToBounds(L.latLngBounds(gcPts), Object.assign({ maxZoom: isIntl ? 5.2 : 8.2, duration: 0.75 }, pad));
+      }
+    } else if (shouldFit) {
+      map.flyTo(dPair.cur(), dIsForeign ? 5.5 : 7.0, { duration: 0.75 });
+    }
+    if (typeof declutterMacroTooltips === 'function') setTimeout(declutterMacroTooltips, 320);
+  }
+
+  function guideMissingTripField(missList) {
+    if (!missList || !missList.length) return;
+    showTsToast(`请先确定：${missList.map(x => x.label).join('、')}`);
+    const first = missList[0].key;
+    if (first === 'origin') {
+      openCityPicker();
+    } else if (first === 'dest') {
+      if (drawer && drawer.classList.contains('collapsed')) openDrawer();
+      const s = document.getElementById('v17-dw-search');
+      if (s && window.innerWidth > 768) s.focus();
+    } else {
+      window.__openTripCfg();
+    }
+  }
+
   function tripStageBack() {
     if (tripStageLevel === 2) {
       openTripStage(1);
     } else if (tripStageLevel === 1) {
-      // Return to Big Master Map WITHOUT erasing tripState.dest so editing date/people on Big Map auto-requeries!
+      // Return to Big Master Map keeping confirmed selections intact so user can tweak or re-enter cleanly!
       openTripStage(0);
       clearCityGuideLayer();
       setMasterMacroVisible(true);
@@ -8887,13 +9124,21 @@ button.ts-kpi-tile:hover{border-color:#2563EB;background:#EFF6FF;transform:trans
       syncTripUrlAndHeader();
       buildFilterChips();
       syncHudLayout();
+      renderBigMapDestPreview(false);
       setActiveDrawerTab('spots');
       syncSemanticLOD();
       fitDefaultView();
     }
   }
   window.__reopenTripStage = function() {
-    if (tripState.dest) renderActiveRoute(false);
+    if (DATA.isChinaMaster || DATA.isWorldMaster) {
+      const miss = getMissingTripFields();
+      if (miss.length) {
+        guideMissingTripField(miss);
+        return;
+      }
+    }
+    if (tripState.dest) renderActiveRoute(true);
   };
   window.__openCityPicker = function() {
     if (typeof openCityPicker === 'function') openCityPicker();
@@ -9187,18 +9432,37 @@ button.ts-kpi-tile:hover{border-color:#2563EB;background:#EFF6FF;transform:trans
     }
   }
 
-  window.__setDestPoint = function(name, lat, lng, isWgs, sub, isLandmark) {
+  window.__setDestPoint = function(name, lat, lng, isWgs, sub, isLandmark, opts) {
     map.closePopup();
     tripWeatherState = { key: '', htmlPills: '', daysArr: [], clockStr: '' };
     const nLng = normWgsLng(Number(lng));
     const paramStr = `${name}@${Number(lat).toFixed(4)},${nLng.toFixed(4)},${isWgs ? 1 : 0}`;
-    tripState.dest = { name: String(name), lat: Number(lat), lng: nLng, isWgs: Boolean(isWgs), sub: sub || '', paramStr, isLandmark: Boolean(isLandmark) };
-    renderActiveRoute(true);
+    const shortNm = getDestShortDisplay({ name: String(name) });
+    tripState.dest = { name: String(name), shortName: shortNm, lat: Number(lat), lng: nLng, isWgs: Boolean(isWgs), sub: sub || '', paramStr, isLandmark: Boolean(isLandmark) };
+    tripConfirmState.dest = true;
+    const forceEnter = Boolean((opts && opts.enterStage) || tripStageLevel > 0);
+    if (forceEnter && isTripReadyToEnter()) {
+      renderActiveRoute(true);
+      return;
+    }
+    syncTripUrlAndHeader();
+    buildFilterChips();
+    syncHudLayout();
+    renderBigMapDestPreview(true);
+    renderTab('spots');
+    const miss = getMissingTripFields();
+    if (miss.length === 0) {
+      showTsToast(`✅ 已设「${shortNm || name}」为终点，点击顶部「进入行程 →」查看完整攻略`);
+    } else {
+      showTsToast(`🎯 已设「${shortNm || name}」为终点，还需确定：${miss.map(x => x.label).join('、')}`);
+    }
   };
 
   window.__clearDestPoint = function() {
     tripState.dest = null;
+    tripConfirmState.dest = false;
     tripState.customOrigin = null;
+    document.body.classList.remove('v17-has-dest');
     tripWeatherState = { key: '', htmlPills: '', daysArr: [], clockStr: '' };
     if (prevLayerBeforeCity && activeLayerKey === 'clean') {
       switchToLayer(prevLayerBeforeCity);
@@ -9207,6 +9471,7 @@ button.ts-kpi-tile:hover{border-color:#2563EB;background:#EFF6FF;transform:trans
     renderActiveRoute(false);
     setActiveDrawerTab('spots');
     fitDefaultView();
+    if (typeof declutterMacroTooltips === 'function') setTimeout(declutterMacroTooltips, 380);
   };
 
   window.__swapOriginDest = function() {
@@ -9219,16 +9484,22 @@ button.ts-kpi-tile:hover{border-color:#2563EB;background:#EFF6FF;transform:trans
       : null;
     const nextDestParam = `${curO.name}@${curO.lat.toFixed(4)},${normWgsLng(curO.lng).toFixed(4)},${curO.isWgs ? 1 : 0}`;
     if (rc) {
+      if (tripStageLevel === 0) {
+        try { sessionStorage.setItem('__v17_stay_map__', '1'); } catch (_) {}
+      }
       const baseH = DATA.isWorldMaster ? '#world' : '#china';
       location.hash = buildAtlasHash(baseH, { from: rc.paramKey, to: nextDestParam });
       return;
     }
     // Overseas/custom origin swap in-place without reload
     tripState.customOrigin = { name: curD.name, lat: curD.lat, lng: normWgsLng(curD.lng), isWgs: Boolean(curD.isWgs) };
-    tripState.dest = { name: curO.name, lat: curO.lat, lng: normWgsLng(curO.lng), isWgs: Boolean(curO.isWgs), sub: '', paramStr: nextDestParam };
+    tripState.dest = { name: curO.name, shortName: getDestShortDisplay({ name: curO.name }), lat: curO.lat, lng: normWgsLng(curO.lng), isWgs: Boolean(curO.isWgs), sub: '', paramStr: nextDestParam };
+    tripConfirmState.origin = true;
+    tripConfirmState.dest = true;
     buildFilterChips();
     syncHudLayout();
-    renderActiveRoute(true);
+    if (tripStageLevel > 0) renderActiveRoute(true);
+    else { syncTripUrlAndHeader(); renderBigMapDestPreview(true); renderTab('spots'); }
   };
 
   // Destination Picker Controller
@@ -9500,6 +9771,8 @@ button.ts-kpi-tile:hover{border-color:#2563EB;background:#EFF6FF;transform:trans
       tripState.days = tmpDays;
       tripState.people = tmpPeople;
       tripState.rooms = tmpRooms;
+      tripConfirmState.dates = true;
+      tripConfirmState.party = true;
       if (activeCityDayFilter !== 'all' && activeCityDayFilter !== '0' && Number(activeCityDayFilter) > tmpDays) {
         activeCityDayFilter = 'all';
       }
@@ -9510,7 +9783,18 @@ button.ts-kpi-tile:hover{border-color:#2563EB;background:#EFF6FF;transform:trans
       closeTripCfg();
       buildFilterChips();
       syncHudLayout();
-      renderActiveRoute(false);
+      if (tripStageLevel > 0) {
+        renderActiveRoute(false);
+      } else {
+        syncTripUrlAndHeader();
+        if (tripState.dest) renderBigMapDestPreview(false);
+        const miss = getMissingTripFields();
+        if (miss.length === 0) {
+          showTsToast('✅ 行程信息已全部确认，点击顶部「进入行程 →」查看完整方案！');
+        } else {
+          showTsToast(`✅ 日期与人数已确认，还需确定：${miss.map(x => x.label).join('、')}`);
+        }
+      }
     });
   }
   document.addEventListener('keydown', e => {
@@ -9524,16 +9808,27 @@ button.ts-kpi-tile:hover{border-color:#2563EB;background:#EFF6FF;transform:trans
 
   // Hydrate initial `to` / `date` / `days` / `people` from URL hash on page load!
   if (DATA.isChinaMaster || DATA.isWorldMaster) {
+    let stayOnMapOnce = false;
+    try {
+      stayOnMapOnce = sessionStorage.getItem('__v17_stay_map__') === '1';
+      if (stayOnMapOnce) sessionStorage.removeItem('__v17_stay_map__');
+    } catch (_) {}
     if (tripState.rawTo) {
       const resolved = resolveRawToString(tripState.rawTo);
-      if (resolved) tripState.dest = resolved;
+      if (resolved) {
+        tripState.dest = resolved;
+        tripConfirmState.dest = true;
+      }
     }
     buildFilterChips();
     syncHudLayout();
-    if (tripState.dest) {
+    if (tripState.dest && !stayOnMapOnce && isTripReadyToEnter()) {
       renderActiveRoute(true);
-    } else if (initHsp.get('date') || initHsp.get('days') || initHsp.get('people')) {
-      syncTripUrlAndHeader();
+    } else {
+      if (tripState.dest) renderBigMapDestPreview(true);
+      if (tripState.dest || tripConfirmState.dates || tripConfirmState.party) syncTripUrlAndHeader();
+      renderTab('spots');
+      if (typeof declutterMacroTooltips === 'function') setTimeout(declutterMacroTooltips, 420);
     }
   }
 

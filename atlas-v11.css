@@ -685,6 +685,138 @@
   .v16-grid.cols-2,.v16-grid.cols-3,.v16-grid.cols-4{grid-template-columns:1fr}
 }
 
+/* ==================== v17 CLEAN HOMEPAGE COMMAND BAR, TRAVEL GUIDE RECS & STRICT ENTRY GATE ==================== */
+.trip-cmd-bar{pointer-events:auto;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.top-hud .ctrl-cluster{margin-left:auto}
+.fb-origin-btn.is-pending,.fb-dest-btn.is-pending,.fb-trip-btn.is-pending{
+  border:1.5px dashed #F59E0B;
+  background:linear-gradient(135deg,#FFFBEB 0%,#FFFFFF 100%);
+  color:#B45309;
+  box-shadow:0 5px 14px rgba(245,158,11,.15)
+}
+.fb-origin-btn.is-pending:hover,.fb-dest-btn.is-pending:hover,.fb-trip-btn.is-pending:hover{
+  border-style:solid;border-color:#D97706;background:#FEF3C7;color:#92400E
+}
+.fb-trip-btn.is-confirmed{
+  border:1.4px solid #60A5FA;
+  background:rgba(255,255,255,.96);
+  color:#0F172A;
+  box-shadow:0 5px 14px rgba(37,99,235,.12)
+}
+.fb-chip.v17-enter-btn{font-weight:900;padding:6.5px 13px;transition:all .18s ease}
+.fb-chip.v17-enter-btn.is-locked{
+  background:rgba(241,245,249,.94);
+  color:#94A3B8;
+  border:1.3px solid #CBD5E1;
+  box-shadow:0 4px 10px rgba(15,23,42,.06);
+  animation:none;
+  cursor:not-allowed
+}
+.fb-chip.v17-enter-btn.is-locked:hover{
+  transform:none;
+  background:#E2E8F0;
+  color:#64748B
+}
+.fb-chip.v17-enter-btn.is-ready{
+  background:linear-gradient(135deg,#0284C7,#2563EB);
+  color:#FFF;
+  border:1.4px solid #7DD3FC;
+  box-shadow:0 6px 18px rgba(37,99,235,.32);
+  animation:pulseGlow 2.5s infinite
+}
+
+/* Left Drawer: Travel Guide Recommendations */
+.v17-dw-title{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.v17-dw-ttl{font-size:15px;font-weight:900;color:#0F172A;display:flex;align-items:center;gap:6px;line-height:1.25}
+.v17-dw-sub{font-size:11.2px;font-weight:700;color:#64748B;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v17-dw-search-box{position:relative;display:flex;align-items:center;margin-bottom:2px}
+.v17-dw-search-ico{position:absolute;left:10px;font-size:12.5px;pointer-events:none}
+.v17-dw-search{width:100%;border:1.3px solid #CBD5E1;background:#FFF;color:#0F172A;font-size:12.2px;font-weight:700;padding:7px 28px 7px 30px;border-radius:11px;outline:none;font-family:inherit;transition:all .15s}
+.v17-dw-search:focus{border-color:#2563EB;box-shadow:0 0 0 3px rgba(37,99,235,.12)}
+.v17-dw-sclear{position:absolute;right:7px;border:none;background:#E2E8F0;color:#475569;width:18px;height:18px;border-radius:50%;font-size:10px;font-weight:900;cursor:pointer;display:none;align-items:center;justify-content:center}
+.v17-dw-sclear.show{display:flex}
+
+.v17-rcard{
+  background:#FFF;
+  border:1.3px solid #E2ECF8;
+  border-radius:14px;
+  padding:10px 12px;
+  cursor:pointer;
+  transition:all .16s ease;
+  box-shadow:0 3px 10px rgba(15,23,42,.04);
+  display:flex;
+  flex-direction:column;
+  gap:4px
+}
+.v17-rcard:hover{border-color:#60A5FA;transform:translateY(-1px);box-shadow:0 8px 18px rgba(37,99,235,.10)}
+.v17-rcard.selected{
+  border-color:#059669;
+  background:linear-gradient(135deg,#ECFDF5 0%,#FFFFFF 60%);
+  box-shadow:0 8px 20px rgba(5,150,105,.15)
+}
+.v17-rc-top{display:flex;align-items:center;gap:7px}
+.v17-rc-act{
+  font-size:10.5px;
+  font-weight:900;
+  padding:2.5px 8px;
+  border-radius:999px;
+  flex-shrink:0;
+  background:#EFF6FF;
+  color:#1D4ED8;
+  border:1px solid #BFDBFE;
+  transition:all .15s
+}
+.v17-rcard:hover .v17-rc-act{background:#2563EB;color:#FFF;border-color:#2563EB}
+.v17-rcard.selected .v17-rc-act{background:#059669;color:#FFF;border-color:#059669}
+.v17-dw-more{
+  width:100%;
+  border:1.4px dashed #93C5FD;
+  background:#F8FBFF;
+  color:#1D4ED8;
+  font-size:12px;
+  font-weight:800;
+  padding:9px 12px;
+  border-radius:12px;
+  cursor:pointer;
+  font-family:inherit;
+  text-align:center;
+  transition:all .15s
+}
+.v17-dw-more:hover{border-style:solid;background:#EFF6FF}
+
+/* Subtle Big Map Focus Mode When Destination Selected */
+body.v17-has-dest .leaflet-tooltip.macro-city-tip{opacity:.44;transition:opacity .18s ease}
+body.v17-has-dest .leaflet-tooltip.macro-city-tip:hover{opacity:1}
+.leaflet-tooltip.v17-focus-tip{
+  background:rgba(255,255,255,.98)!important;
+  border:1.8px solid #059669!important;
+  box-shadow:0 10px 26px rgba(5,150,105,.24)!important;
+  z-index:900!important
+}
+.leaflet-tooltip.v17-origin-tip{
+  background:rgba(255,255,255,.98)!important;
+  border:1.8px solid #6D28D9!important;
+  box-shadow:0 10px 24px rgba(109,40,217,.22)!important;
+  z-index:890!important
+}
+.v17-arc-pill{
+  background:rgba(15,23,42,.90);
+  color:#FFF;
+  border:1.3px solid rgba(147,197,253,.72);
+  border-radius:999px;
+  padding:3px 10px;
+  font-size:11px;
+  font-weight:900;
+  white-space:nowrap;
+  box-shadow:0 8px 20px rgba(15,23,42,.26)
+}
+
+@media (max-width: 768px) {
+  .trip-cmd-bar{width:100%;flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .trip-cmd-bar::-webkit-scrollbar,.ctrl-cluster::-webkit-scrollbar,.filter-bar::-webkit-scrollbar{display:none}
+}
+
+
 
 
 
