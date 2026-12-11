@@ -681,6 +681,8 @@
   .v16-prep-dock{grid-template-columns:repeat(2,minmax(0,1fr))}
   .v16-pd-cell:nth-child(even)::after{display:none}
   .v16-pd-cell{border-bottom:1px solid #E2E8F0}
+  .v16-pd-cell.static{grid-column:1 / -1}
+  .v16-pd-cell.static::after{display:none}
   .v16-pd-cta{grid-column:1 / -1;padding:10px}
   .v16-grid.cols-2,.v16-grid.cols-3,.v16-grid.cols-4{grid-template-columns:1fr}
 }
