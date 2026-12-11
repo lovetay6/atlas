@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#1D4ED8">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="stylesheet" href="./leaflet.css">
-<link rel="stylesheet" href="./atlas-v11.css">
+<link rel="stylesheet" href="./atlas-v11.css?v=13.1">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{width:100%;height:100%;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;background:#E8F1FA;color:#0F172A}
@@ -1128,7 +1128,7 @@ button.ts-kpi-tile:hover{border-color:#2563EB;background:#EFF6FF;transform:trans
 <script src="./scenic-maps.js"></script>
 <script src="./transport-data.js"></script>
 <script src="./city-guides.js"></script>
-<script src="./atlas-v11.js"></script>
+<script src="./atlas-v11.js?v=13.1"></script>
 <script src="./hotel-ota.js"></script>
 <script>
 (function() {
@@ -4541,18 +4541,22 @@ button.ts-kpi-tile:hover{border-color:#2563EB;background:#EFF6FF;transform:trans
           const w = tripWeatherState.daysArr[Number(actWx.dataset.activeDidx)];
           if (w) actWx.textContent = `${w.label} ${w.ico} ${w.text} ${w.tmin}°~${w.tmax}°`;
         }
-        const tsStrip = document.getElementById('ts-wx-strip');
-        if (tsStrip) {
-          tsStrip.innerHTML = tripWeatherState.daysArr.slice(0, 5).map(w =>
-            `<span class="ts-wx-col"><small>${esc(w.label.slice(3))}日</small><span>${esc(w.ico)}${w.tmin}°</span></span>`
-          ).join('');
+        if (tripStageLevel === 1 && activeCityGuide) {
+          renderTripOverviewStage();
+        } else {
+          const tsStrip = document.getElementById('ts-wx-strip');
+          if (tsStrip) {
+            tsStrip.innerHTML = tripWeatherState.daysArr.slice(0, 4).map(w =>
+              `<span class="v13-wx-it"><small>${esc(w.label.slice(3))}日</small>${esc(w.ico)} ${w.tmin}°~${w.tmax}°</span>`
+            ).join('');
+          }
+          document.querySelectorAll('[data-ts-dwx]').forEach(el => {
+            const i = Number(el.dataset.tsDwx);
+            const w = tripWeatherState.daysArr[i];
+            const dw = getIsoWeekdayLabel(addDaysIso(tripState.startDate, i));
+            if (w) el.textContent = `${w.label} ${dw} · ${w.ico} ${w.tmin}°~${w.tmax}°`;
+          });
         }
-        document.querySelectorAll('[data-ts-dwx]').forEach(el => {
-          const i = Number(el.dataset.tsDwx);
-          const w = tripWeatherState.daysArr[i];
-          const dw = getIsoWeekdayLabel(addDaysIso(tripState.startDate, i));
-          if (w) el.textContent = `${w.label} ${dw} ${w.ico} ${w.tmin}°~${w.tmax}°`;
-        });
         const tsDayWx = document.getElementById('ts-day-wx');
         if (tsDayWx) {
           const i = Number(tsDayWx.dataset.tsDidx);
@@ -6046,17 +6050,98 @@ button.ts-kpi-tile:hover{border-color:#2563EB;background:#EFF6FF;transform:trans
 
   window.__v11ToggleRain = function(dayIdx) {
     if (!activeCityGuide || !window.ATLAS_V11) return;
-    const on = window.ATLAS_V11.toggleRainMode(activeCityGuide.key, Number(dayIdx));
+    const dIdxNum = Number(dayIdx);
+    const nextOn = !window.ATLAS_V11.isRainModeOn(activeCityGuide.key, dIdxNum);
+    window.ATLAS_V11.setRainMode(activeCityGuide.key, dIdxNum, nextOn);
+    if (window.ATLAS_V11.setDayMicroChoice) window.ATLAS_V11.setDayMicroChoice(activeCityGuide.key, dIdxNum, null);
+    tripStageMicroId = null;
     renderTripStage();
-    showTsToast(on ? '☔ 已切换为防雨室内 Plan B 路线！' : '☀️ 已恢复原晴天经典路线！');
+    showTsToast(nextOn ? '☔ 已切换为防雨室内 Plan B 路线！' : '☀️ 已恢复原晴天经典路线！');
   };
 
   window.__v11ToggleCheckin = function(pinKey) {
     if (!activeCityGuide || !window.ATLAS_V11) return;
     const done = window.ATLAS_V11.toggleStopChecked(activeCityGuide.key, tripStageDay, pinKey);
-    renderTripStage();
-    showTsToast(done ? '✅ 已打卡！地图与进度已更新' : '已取消该站打卡标记');
+    if (tripStageLevel === 2 && tripStageDay !== 'prep' && activeDayRenderCtx) {
+      const stat = window.ATLAS_V11.getDayCheckinCount(activeCityGuide.key, tripStageDay, activeMiniStopsData);
+      const pill = document.getElementById('v11-day-progress');
+      if (pill && stat.total > 0) pill.textContent = `✅ 已打卡 ${stat.done}/${stat.total}`;
+      renderMiniStopSpotlight();
+    } else {
+      renderTripStage();
+    }
+    showTsToast(done ? '✅ 已打卡！地图标点已置灰' : '已取消该站打卡标记');
   };
+
+  function getDayRouteOptions(g, dObj, dIdx, isRainWx) {
+    const origD = dObj.origDay || dObj.day;
+    const baseSpots = (window.ATLAS_V11 && window.ATLAS_V11.getEffectiveSpotsForDay)
+      ? window.ATLAS_V11.getEffectiveSpotsForDay(g, origD)
+      : (g.spots || []).filter(s => String(s.day) === String(origD));
+    const ringCnt = baseSpots.filter(s => s && s.ringLoop).length;
+    let mainLabel = '🗺️ 经典主线';
+    if (g.key === '杭州' && Number(origD) === 1 && ringCnt >= 6) mainLabel = `🌊 西湖十景 (${ringCnt}景)`;
+    else if (ringCnt >= 6) mainLabel = `🗺️ 全程环线 (${ringCnt}景)`;
+
+    const opts = [{ id: 'main', label: mainLabel, isRain: false, microSm: null }];
+    // Distinct park interior micro-maps whose stops are NOT already 1-to-1 expanded on the unified main route (exclude hz_xihu10!)
+    const distinctMicros = (dObj.scenicMaps || []).filter(sm => sm && sm.id !== 'hz_xihu10');
+    distinctMicros.slice(0, 1).forEach(sm => {
+      opts.push({ id: `micro:${sm.id}`, label: `${sm.icon || '🗺️'} ${sm.shortTitle}`, isRain: false, microSm: sm });
+    });
+    opts.push({ id: 'rain', label: '☔ 防雨室内', isRain: true, recommend: Boolean(isRainWx), microSm: null });
+    return opts;
+  }
+
+  function getActiveDayRouteChoice(g, dObj, dIdx) {
+    if (!g || !window.ATLAS_V11) return 'main';
+    if (window.ATLAS_V11.isRainModeOn(g.key, dIdx)) return 'rain';
+    const mId = window.ATLAS_V11.getDayMicroChoice ? window.ATLAS_V11.getDayMicroChoice(g.key, dIdx) : null;
+    if (mId && mId !== 'hz_xihu10' && (dObj && dObj.scenicMaps || []).some(sm => sm.id === mId)) {
+      return `micro:${mId}`;
+    }
+    return 'main';
+  }
+
+  window.__v13PickDayRoute = function(dIdx, choice) {
+    if (!activeCityGuide || !window.ATLAS_V11) return;
+    const dNum = Number(dIdx);
+    const ch = String(choice || 'main');
+    if (ch === 'rain') {
+      window.ATLAS_V11.setRainMode(activeCityGuide.key, dNum, true);
+      if (window.ATLAS_V11.setDayMicroChoice) window.ATLAS_V11.setDayMicroChoice(activeCityGuide.key, dNum, null);
+    } else if (ch.startsWith('micro:')) {
+      window.ATLAS_V11.setRainMode(activeCityGuide.key, dNum, false);
+      if (window.ATLAS_V11.setDayMicroChoice) window.ATLAS_V11.setDayMicroChoice(activeCityGuide.key, dNum, ch.slice(6));
+    } else {
+      window.ATLAS_V11.setRainMode(activeCityGuide.key, dNum, false);
+      if (window.ATLAS_V11.setDayMicroChoice) window.ATLAS_V11.setDayMicroChoice(activeCityGuide.key, dNum, null);
+    }
+    if (tripStageLevel === 1) renderTripOverviewStage();
+    else renderTripStage();
+  };
+
+  window.__v13SwitchToMainInDay = function(dIdx) {
+    if (!activeCityGuide || !window.ATLAS_V11) return;
+    const dNum = Number(dIdx);
+    window.ATLAS_V11.setRainMode(activeCityGuide.key, dNum, false);
+    if (window.ATLAS_V11.setDayMicroChoice) window.ATLAS_V11.setDayMicroChoice(activeCityGuide.key, dNum, null);
+    tripStageMicroId = null;
+    renderTripDayStage();
+    showTsToast('🗺️ 已切回今日全天完整主线');
+  };
+
+  window.__v13ToggleMoreMenu = function(e) {
+    if (e && e.stopPropagation) e.stopPropagation();
+    const m = document.getElementById('v13-more-menu');
+    if (m) m.classList.toggle('open');
+  };
+  document.addEventListener('click', (e) => {
+    const m = document.getElementById('v13-more-menu');
+    if (m && m.classList.contains('open') && !e.target.closest('.v13-more-wrap')) {
+      m.classList.remove('open');
+    }
+  });
 
   window.__v11OpenNav = function(stopIdx) {
     if (!window.ATLAS_V11 || !activeMiniStopsData.length) return;
@@ -6722,7 +6807,7 @@ button.ts-kpi-tile:hover{border-color:#2563EB;background:#EFF6FF;transform:trans
     const scheduledSpots = [];
     candidateSpots.forEach((sp) => {
       const isRingStop = Boolean(sp.ringLoop);
-      const isForced = forcedSet.has(Number(sp.seq)) || Boolean(sp.isCustom) || Boolean(sp.isRainAlt) || (isRingStop && tripPaceMode !== 'relaxed');
+      const isForced = forcedSet.has(Number(sp.seq)) || Boolean(sp.isCustom) || Boolean(sp.isRainAlt) || isRingStop;
       const prevN = timeline[timeline.length - 1];
       const hopToSp = prevN ? estimateInterStopHop(prevN, { lat: sp.lat, lng: sp.lng, kind: 'spot', name: sp.name, metroHint: sp.metro }, isOverseas) : null;
       const hopMin = hopToSp ? Math.round(hopToSp.totalMin * (isRingStop ? 0.65 : paceCfg.bufScale)) : 12;
@@ -6928,10 +7013,10 @@ button.ts-kpi-tile:hover{border-color:#2563EB;background:#EFF6FF;transform:trans
             spotOpsHtml = `${upB}${dnB}${mvSel}${rmB}`;
           }
           return `${hopHtml}
-          <div class="v12-exp" data-nidx="${i}">
+          <div class="v12-exp${isChecked ? ' v11-checked' : ''}" data-nidx="${i}">
             <div class="v12-exp-top">
               <span class="v12-rtm" style="color:#1D4ED8">${esc(it.time || '')}</span>
-              <span class="v12-rico" style="background:${it.color}">${esc(it.ico || it.badge)}</span>
+              <span class="v12-rico" style="background:${isChecked ? '#94A3B8' : it.color}">${isChecked ? '✓' : esc(it.ico || it.badge)}</span>
               ${chkBtn}
               <span class="v12-exp-nm">${esc(it.name)}</span>
               <span class="v12-rtag ${it.kind}">${esc(it.tag || '')}</span>
@@ -6960,7 +7045,7 @@ button.ts-kpi-tile:hover{border-color:#2563EB;background:#EFF6FF;transform:trans
         return `${hopHtml}
         <div class="v12-row${isChecked ? ' v11-checked' : ''}" role="button" tabindex="0" data-nidx="${i}" onclick="window.__tsSelectMiniStop(${i}, true)">
           <span class="v12-rtm">${esc(it.time || '')}</span>
-          <span class="v12-rico" style="background:${it.color}">${esc(it.ico || it.badge)}</span>
+          <span class="v12-rico" style="background:${isChecked ? '#94A3B8' : it.color}">${isChecked ? '✓' : esc(it.ico || it.badge)}</span>
           <div class="v12-rmain">${chkBtn}<span class="v12-rnm">${esc(it.name)}</span></div>
           ${rightTagHtml}
         </div>`;
@@ -6982,15 +7067,21 @@ button.ts-kpi-tile:hover{border-color:#2563EB;background:#EFF6FF;transform:trans
         <button class="v12-stbtn pri" ${idx < activeMiniStopsData.length - 1 ? `onclick="window.__tsSelectMiniStop(${idx + 1}, true)"` : 'disabled'}>${esc(nextLbl)}</button>`;
     }
 
-    // 3) Sync Map Pins & Labels!
+    // 3) Sync Map Pins & Labels (Active Highlight + Checked-In Grey-Out!)
     dayMiniMarkers.forEach(rec => {
       const isAct = (rec.pinKey === st.pinKey);
+      const isChk = Boolean(ctx && rec.data.kind === 'spot' && window.ATLAS_V11 && window.ATLAS_V11.isStopChecked(ctx.g.key, ctx.dObj.day, rec.pinKey));
       const pinEl = rec.marker.getElement() && rec.marker.getElement().querySelector('.ts-mpin');
-      if (pinEl) pinEl.classList.toggle('is-active', isAct);
-      rec.marker.setZIndexOffset(isAct ? 820 : (rec.data.kind === 'hotel' ? 720 : (rec.data.kind === 'station' ? 700 : 620)));
+      if (pinEl) {
+        pinEl.classList.toggle('is-active', isAct);
+        pinEl.classList.toggle('is-checked', isChk);
+        pinEl.textContent = isChk ? '✓' : (pinEl.dataset.origIco || rec.data.ico || rec.data.badge || '');
+      }
+      rec.marker.setZIndexOffset(isAct ? 820 : (isChk ? 560 : (rec.data.kind === 'hotel' ? 720 : (rec.data.kind === 'station' ? 700 : 620))));
       const tEl = rec.marker.getTooltip() && rec.marker.getTooltip().getElement();
       if (tEl) {
         tEl.classList.toggle('active-lbl', isAct);
+        tEl.classList.toggle('is-checked', isChk);
         if (isAct) tEl.classList.remove('tip-collide-hide');
       }
     });
@@ -7157,13 +7248,15 @@ button.ts-kpi-tile:hover{border-color:#2563EB;background:#EFF6FF;transform:trans
       const it = pg.primary;
       const pair = toMiniPair(it.lat, it.lng, it.wgs);
       const sz = it.kind === 'hotel' ? 38 : (it.kind === 'station' ? 36 : (it.kind === 'meal' ? 30 : 33));
+      const isInitChk = Boolean(it.kind === 'spot' && window.ATLAS_V11 && window.ATLAS_V11.isStopChecked(g.key, dObj.day, it.pinKey));
+      const origIco = String(it.ico || it.badge || '');
       const mk = L.marker(pair.cur(), {
-        zIndexOffset: it.kind === 'hotel' ? 720 : (it.kind === 'station' ? 700 : 620),
+        zIndexOffset: isInitChk ? 560 : (it.kind === 'hotel' ? 720 : (it.kind === 'station' ? 700 : 620)),
         icon: L.divIcon({
           className: '',
           iconSize: [sz, sz],
           iconAnchor: [sz / 2, sz / 2],
-          html: `<div class="ts-mpin kind-${it.kind}" style="background:${it.color}">${esc(it.ico || it.badge)}</div>`
+          html: `<div class="ts-mpin kind-${it.kind}${isInitChk ? ' is-checked' : ''}" data-orig-ico="${esc(origIco)}" style="background:${it.color}">${isInitChk ? '✓' : esc(origIco)}</div>`
         })
       }).addTo(overlayGroup);
 
@@ -7195,7 +7288,7 @@ button.ts-kpi-tile:hover{border-color:#2563EB;background:#EFF6FF;transform:trans
       const lblHtml = `<div class="ts-tlb-row"><span class="ts-tlb-tm" style="background:${it.color}">${esc(tmBadge)}</span><span>${esc(it.shortNm)}</span>${prTxt}</div>`;
 
       const off = dir === 'right' ? [sz / 2 + 5, 0] : [-(sz / 2 + 5), 0];
-      mk.bindTooltip(lblHtml, { permanent: true, direction: dir, offset: off, className: `ts-tlabel kind-${it.kind}` });
+      mk.bindTooltip(lblHtml, { permanent: true, direction: dir, offset: off, className: `ts-tlabel kind-${it.kind}${isInitChk ? ' is-checked' : ''}` });
       mk.on('click', () => {
         // If hotel pin represents both start & end, toggle between them or open first
         const nextI = pg.indices.includes(activeMiniStopIdx) && pg.indices.length > 1
@@ -7246,7 +7339,17 @@ button.ts-kpi-tile:hover{border-color:#2563EB;background:#EFF6FF;transform:trans
   };
 
   window.__tsOpenDay = function(dayKey, microId) {
-    openTripStage(2, dayKey === 'prep' ? 'prep' : Number(dayKey || 1), microId || null);
+    if (dayKey === 'prep') { openTripStage(2, 'prep', null); return; }
+    const dNum = Number(dayKey || 1);
+    let effMicro = (microId !== undefined) ? microId : null;
+    if (microId === undefined && activeCityGuide) {
+      const itins = getOrderedItinerary(activeCityGuide);
+      const dIdx = Math.max(0, itins.findIndex(x => Number(x.day) === dNum));
+      const dObj = itins[dIdx];
+      const ch = dObj ? getActiveDayRouteChoice(activeCityGuide, dObj, dIdx) : 'main';
+      effMicro = ch.startsWith('micro:') ? ch.slice(6) : null;
+    }
+    openTripStage(2, dNum, effMicro);
   };
 
   window.__tsSwitchMiniMode = function(microId) {
@@ -7356,19 +7459,9 @@ button.ts-kpi-tile:hover{border-color:#2563EB;background:#EFF6FF;transform:trans
     const useFlt = (selLegs.mode === 'flight');
     const outBest = selLegs.outLeg;
     const retBest = selLegs.retLeg;
-    const transOneWayGroup = Math.round((bg.railTot || 0) / 2);
     const dayCosts = computeDayCostSplit(itins, bg, g);
     const prepTasks = buildPrepTasks(g, oObj, tp, nights);
     const donePrepCnt = prepTasks.filter(t => prepCheckedMap[t.k]).length;
-    const varSwitchHtml = g.variantSwitch
-      ? `<button class="ts-var-btn" onclick="window.__tsSwitchCityVariant('${esc(g.variantSwitch.altKey)}')">${esc(g.variantSwitch.altLabel)}</button>`
-      : '';
-    const paceSegHtml = `
-      <div class="ts-pace-seg" title="一键调整全天出发时间与节奏松紧">
-        <button class="ts-pace-sbtn${tripPaceMode === 'relaxed' ? ' active' : ''}" onclick="window.__tsSetPace('relaxed')">🐢 轻松</button>
-        <button class="ts-pace-sbtn${tripPaceMode === 'normal' ? ' active' : ''}" onclick="window.__tsSetPace('normal')">⚖️ 标准</button>
-        <button class="ts-pace-sbtn${tripPaceMode === 'rush' ? ' active' : ''}" onclick="window.__tsSetPace('rush')">⚡ 暴走</button>
-      </div>`;
     const dayConflictsList = itins.map((d, idx) => detectDayConflicts(g, d, idx, itins));
     const topAlertBarsHtml = dayConflictsList.map((arr, idx) => arr.map(al => `
       <div class="ts-alert-bar${al.severity === 'warn' ? ' warn' : ''}">
@@ -7377,193 +7470,230 @@ button.ts-kpi-tile:hover{border-color:#2563EB;background:#EFF6FF;transform:trans
       </div>`).join('')).join('');
     const isOrderSwapped = Boolean(dayOrderMap[g.key] && dayOrderMap[g.key].some((v, idx) => Number(v) !== idx + 1));
 
-    let modeToggleHtml = '';
-    if (tp && tp.hsr && tp.flight) {
-      const nonTransTot = (bg.hotelTot || 0) + (bg.foodTot || 0) + ((bg.ticketTot || 0) + (bg.transitTot || 0) || bg.miscTot || 0);
-      const hsrPicked = getSelectedTransportLegs(tp, 'hsr');
-      const parseY = s => { const m = String(s || '').match(/(\d+)/); return m ? Number(m[1]) : tp.hsr.price2; };
-      const hsrPp = (hsrPicked.outLeg ? parseY(hsrPicked.outLeg.p2) : tp.hsr.price2) + (hsrPicked.retLeg ? parseY(hsrPicked.retLeg.p2) : tp.hsr.price2);
-      const hsrGrand = hsrPp * tripState.people + nonTransTot;
-      const fltGrand = tp.flight.avgOneWay * 2 * tripState.people + nonTransTot;
-      modeToggleHtml = `
-        <div class="ts-mh-seg">
-          <button class="ts-seg-btn${!useFlt ? ' active' : ''}" onclick="window.__setTransMode('hsr')">🚄 高铁 ¥${hsrGrand.toLocaleString()}</button>
-          <button class="ts-seg-btn${useFlt ? ' active' : ''}" onclick="window.__setTransMode('flight')">✈️ 飞机 ¥${fltGrand.toLocaleString()}</button>
-        </div>`;
-    } else if (outBest) {
-      modeToggleHtml = `<span class="ts-mh-pill">${useFlt ? '✈️' : '🚄'} ${useFlt ? '直飞' : '高铁直达'} ${esc(outBest.dur)}（往返¥${(bg.railTot || 0).toLocaleString()}）</span>`;
-    }
+    const wxStripHtml = (tripWeatherState.daysArr && tripWeatherState.daysArr.length)
+      ? tripWeatherState.daysArr.slice(0, 4).map(w => `<span class="v13-wx-it"><small>${esc(w.label.slice(3))}日</small>${esc(w.ico)} ${w.tmin}°~${w.tmax}°</span>`).join('')
+      : `<span class="v13-ksub">⏳ 获取 ${esc(g.title)} 天气中...</span>`;
 
-    const wxMiniHtml = (tripWeatherState.daysArr && tripWeatherState.daysArr.length)
-      ? tripWeatherState.daysArr.slice(0, 5).map(w => `<span class="ts-wx-col"><small>${esc(w.label.slice(3))}日</small><span>${esc(w.ico)}${w.tmin}°</span></span>`).join('')
-      : `<span style="font-size:11px;color:#0369A1">⏳ 获取 ${esc(g.title)} 天气中...</span>`;
-
-    const outHlTxt = outBest
-      ? `${useFlt ? '✈️' : '🚄'} 去程 ${outBest.code} ${outBest.dep}→${outBest.arr} (${useFlt ? outBest.econ : outBest.p2})`
-      : `🚩 点上方「换出发地」查精准去程车次`;
-    const retHlTxt = retBest
-      ? `${useFlt ? '✈️' : '🚄'} 返程 ${retBest.code} ${retBest.dep}→${retBest.arr} (${useFlt ? retBest.econ : retBest.p2})`
-      : `🚄/✈️ 返程顺路赴站回家`;
-
-    const miscAll = ((bg.ticketTot || 0) + (bg.transitTot || 0)) || bg.miscTot || 0;
     const hotelLbl = staySum.summaryShort || (baseHotel ? baseHotel.short : `${g.title}核心`);
+    const outCodeTxt = outBest ? `${outBest.code} · ${outBest.dep}→${outBest.arr}` : '点击选择出发城市';
+    const outPriceTxt = outBest ? (useFlt ? outBest.econ : outBest.p2) : '';
+    const savedCnt = (window.ATLAS_V11 && window.ATLAS_V11.listSavedTrips) ? window.ATLAS_V11.listSavedTrips().length : 0;
+
+    // Dropdown menu items (hides secondary tools cleanly out of the masthead!)
+    let modeSwitchItemHtml = '';
+    if (tp && tp.hsr && tp.flight) {
+      modeSwitchItemHtml = `<button class="v13-mitem" onclick="window.__setTransMode('${useFlt ? 'hsr' : 'flight'}')"><span>${useFlt ? '🚄 改乘高铁直达' : '✈️ 改乘飞机直飞'}</span><span style="font-size:11px;color:#64748B">切换大交通</span></button>`;
+    }
+    const varSwitchMenuHtml = g.variantSwitch
+      ? `<button class="v13-mitem" onclick="window.__tsSwitchCityVariant('${esc(g.variantSwitch.altKey)}')"><span>🔄 ${esc(g.variantSwitch.altLabel)}</span></button>`
+      : '';
+
     const prepCardHtml = `
-      <button class="ts-day-card prep-card" style="--dc:#4F46E5" onclick="window.__tsOpenDay('prep')">
-        <div class="ts-dc-top">
-          <div class="ts-dc-top-l">
-            <span class="ts-dc-badge">🎒 提前准备</span>
+      <div class="v13-card prep" role="button" tabindex="0" onclick="window.__tsOpenDay('prep')">
+        <div class="v13-c-top">
+          <span class="v13-badge">🎒 行前准备</span>
+          <span class="v13-cost">已完成 ${donePrepCnt}/${prepTasks.length}</span>
+        </div>
+        <div class="v13-c-title">住宿 · 车次 · 预算账本</div>
+        <div class="v13-c-rows">
+          <div class="v13-c-row">
+            <span class="v13-c-row-l">${useFlt ? '✈️' : '🚄'} <b>去程：</b>${esc(outCodeTxt)}</span>
+            ${outPriceTxt ? `<span class="v13-c-row-v">${esc(outPriceTxt)}</span>` : ''}
           </div>
-          <span class="ts-dc-cost indigo">去程 ${fmtMd(tripState.startDate)} · ${donePrepCnt}/${prepTasks.length}</span>
+          <div class="v13-c-row">
+            <span class="v13-c-row-l">🏨 <b>${staySum.isSplitActual ? '分晚宿：' : '大本营：'}</b>${esc(hotelLbl)}${nights > 0 ? ` · ${nights}晚` : ''}</span>
+            <span class="v13-c-row-v">¥${(bg.hotelTot || 0).toLocaleString()}</span>
+          </div>
+          <div class="v13-c-row">
+            <span class="v13-c-row-l">🎫 <b>必约：</b>${esc((prepTasks[1] && prepTasks[1].title) || '实名预约热门景区')}</span>
+            <span class="v13-c-row-v rose">提前约</span>
+          </div>
         </div>
-        <div class="ts-dc-theme">定每晚住宿 · 选车次 & 预算账本</div>
-        <div class="ts-dc-hlbar out"><span>${esc(outHlTxt)}</span></div>
-        <div class="ts-dc-ledger">
-          <div class="ts-dl-row"><span class="ts-dl-txt">🏨 <b>${staySum.isSplitActual ? '分晚宿：' : '大本营：'}</b>${esc(hotelLbl)}${nights > 0 ? ` · ${nights}晚` : ''}</span><span class="ts-dl-val">¥${(bg.hotelTot || 0).toLocaleString()}</span></div>
-          <div class="ts-dl-row"><span class="ts-dl-txt">🎫 <b>必办：</b>${esc(prepTasks[1] ? prepTasks[1].title : '实名预约热门景区')}</span><span class="ts-dl-val rose">提前抢</span></div>
-          <div class="ts-dl-row"><span class="ts-dl-txt">💰 <b>总预算：</b>交通¥${(bg.railTot || 0).toLocaleString()}·吃¥${(bg.foodTot || 0).toLocaleString()}·票¥${miscAll.toLocaleString()}</span><span class="ts-dl-val orange">¥${(bg.groupTot || 0).toLocaleString()}</span></div>
+        <div class="v13-c-foot">
+          <span class="v13-c-hint">支持美团比价与分晚换宿</span>
+          <span class="v13-c-go">管理与账本 →</span>
         </div>
-        <div class="ts-dc-foot">
-          <span style="font-size:11px;font-weight:700;color:#64748B">支持连住/分晚切换</span>
-          <span class="ts-dc-go" style="color:#4F46E5">打开准备与账本 →</span>
-        </div>
-      </button>`;
+      </div>`;
+
+    const fmtCompactChain = (names) => {
+      if (!names || !names.length) return '';
+      if (names.length <= 5) return names.join(' → ');
+      return `${names.slice(0, 3).join(' → ')} → … → ${names[names.length - 1]}（共${names.length}景）`;
+    };
 
     const dayCardsHtml = itins.map((d, idx) => {
       const isRet = (itins.length > 1 && idx === itins.length - 1);
       const cSplit = dayCosts[idx] || { eatCost: 0, stayCost: 0, miscCost: 0, dailyTotal: 0 };
       const dh = getDayHotels(g, idx, nights);
-      const diffBagRet = Boolean(isRet && dh.bagPickupHotel && dh.startHotel && dh.bagPickupHotel.idx !== dh.startHotel.idx);
       const dayIso = d.iso || addDaysIso(tripState.startDate, idx);
       const dowStr = d.dowLbl || getIsoWeekdayLabel(dayIso);
       const wxObj = tripWeatherState.daysArr && tripWeatherState.daysArr[idx];
-      const wxTxt = wxObj ? `${wxObj.label} ${dowStr} ${wxObj.ico} ${wxObj.tmin}°~${wxObj.tmax}°` : `${fmtMd(dayIso)} ${dowStr}`;
+      const wxTxt = wxObj ? `${wxObj.label} ${dowStr} · ${wxObj.ico} ${wxObj.tmin}°~${wxObj.tmax}°` : `${fmtMd(dayIso)} ${dowStr}`;
       const dayIsRainWx = Boolean(wxObj && /雨|雷|雪/.test(String(wxObj.text || '') + String(wxObj.ico || '')));
-      const dayRainOn = Boolean(window.ATLAS_V11 && window.ATLAS_V11.isRainModeOn(g.key, idx));
-      const dAl = (dayConflictsList[idx] && dayConflictsList[idx][0]) || null;
-      const dWarnPill = dAl
-        ? `<span class="ts-dc-warn${dAl.severity === 'warn' ? ' season' : ''}">${esc(dAl.badge)}</span>`
-        : (dayRainOn ? `<span class="ts-dc-warn season" style="background:#ECFDF5;color:#047857;border-color:#6EE7B7">☔ 防雨室内线</span>`
-          : (dayIsRainWx ? `<span class="ts-dc-warn season" style="background:#E0F2FE;color:#0369A1;border-color:#7DD3FC">☔ 有雨·可切室内</span>` : ''));
-      const chainTxt = (d.routeChain || []).map(x => x.name.split(/[·（(]/)[0]).join(' → ');
-      const eatLine = d.meals ? `${d.meals.lunch.split('（')[0]} · ${d.meals.dinner.split('（')[0]}` : '品尝景区周边地道老字号';
-      const microHint = (d.scenicMaps && d.scenicMaps.length)
-        ? `🗺️ 全要素时空图 + ${d.scenicMaps[0].shortTitle}`
-        : `🗺️ 含住/餐/路线时空图`;
-      const dayStayLine = dh.isChangeDay
-        ? `🏨 <b>换宿：</b>${esc(dh.startHotel.short)}出发 → 住${esc(dh.endHotel.short)}`
-        : `🏨 <b>第${d.day}晚：</b>${esc((dh.endHotel || dh.startHotel).short)}`;
-      const retStayLine = diffBagRet
-        ? `🎒 <b>退房取包：</b>${esc(dh.startHotel.short)}退房 → ${esc(dh.bagPickupHotel.short)}取大件`
-        : `🎒 <b>退房：</b>${esc(dh.startHotel.short)}上午退房寄存 · 免房费`;
+      const routeOpts = getDayRouteOptions(g, d, idx, dayIsRainWx);
+      const activeChoice = getActiveDayRouteChoice(g, d, idx);
+      const pickedOpt = routeOpts.find(o => o.id === activeChoice) || routeOpts[0];
+
+      // Build clean title & concise 1~2 line route preview based on the pre-selected route!
+      let cardTitle = `${d.theme}${isRet && !d.theme.includes('返程') ? ' & 返程' : ''}`;
+      let routeDigest = '';
+      if (activeChoice === 'rain') {
+        const rSpots = window.ATLAS_V11 ? window.ATLAS_V11.getRainIndoorSpots(g.key, g.title, g.center, Boolean(g.isWgs)) : [];
+        cardTitle = `${g.title}防雨室内线（全室内恒温）`;
+        routeDigest = rSpots.length
+          ? `${rSpots.map(s => s.name.split(/[（(·]/)[0]).join(' → ')}（全室内 ${rSpots.length} 站）`
+          : '博物馆与室内老字号慢游';
+      } else if (activeChoice.startsWith('micro:') && pickedOpt.microSm) {
+        const sm = pickedOpt.microSm;
+        cardTitle = sm.title || sm.shortTitle;
+        const mNames = (sm.nodes || []).map(n => n.name.split(/[（(·]/)[0]);
+        routeDigest = fmtCompactChain(mNames);
+      } else {
+        const mainNames = (d.routeChain || []).map(x => x.name.split(/[·（(]/)[0]);
+        routeDigest = fmtCompactChain(mainNames) + (isRet && mainNames.length <= 5 ? ' → 返程赴站' : '');
+      }
+
+      const routePickerHtml = routeOpts.length > 1 ? `
+        <div class="v13-route-picker" onclick="event.stopPropagation()">
+          ${routeOpts.map(opt => {
+            const isAct = (opt.id === activeChoice);
+            const recHtml = (opt.recommend && !isAct) ? `<span class="v13-rec-tag">推荐</span>` : '';
+            return `<button type="button" class="v13-rpill${opt.isRain ? ' rain' : ''}${isAct ? ' active' : ''}" onclick="event.stopPropagation();window.__v13PickDayRoute(${idx}, '${esc(opt.id)}')"><span>${esc(opt.label)}</span>${recHtml}</button>`;
+          }).join('')}
+        </div>` : '';
+
+      const eatShort = d.meals
+        ? `${d.meals.lunch.split(/[（(¥]/)[0].trim()} · ${d.meals.dinner.split(/[（(¥]/)[0].trim()}`
+        : '景区周边地道美食';
+      const stayMetaLine = isRet
+        ? (retBest ? `🚄 返程 ${retBest.code} ${retBest.dep}→${retBest.arr} · 退房寄存 ¥0` : `🎒 ${dh.startHotel.short} 退房寄存 · 当晚免房费`)
+        : (dh.isChangeDay ? `🏨 换宿：${dh.startHotel.short} → 住${dh.endHotel.short}` : `🏨 住 ${(dh.endHotel || dh.startHotel).short}`);
+
+      // Subtle check-in progress in footer if user has already started checking off stops
+      let footHintHtml = `<span class="v13-c-hint">含三餐 · 住宿 · 交通接驳</span>`;
+      if (window.ATLAS_V11 && window.ATLAS_V11.getDayCheckinCount) {
+        const origD = d.origDay || d.day;
+        const rawCnt = activeChoice === 'rain'
+          ? window.ATLAS_V11.getRainIndoorSpots(g.key, g.title, g.center, Boolean(g.isWgs)).map(s => ({ kind: 'spot', pinKey: `spot_${s.seq}` }))
+          : (activeChoice.startsWith('micro:') && pickedOpt.microSm
+              ? (pickedOpt.microSm.nodes || []).map((_, mi) => ({ kind: 'spot', pinKey: `micro_${mi}` }))
+              : window.ATLAS_V11.getEffectiveSpotsForDay(g, origD).map(s => ({ kind: 'spot', pinKey: `spot_${s.seq}` })));
+        const chk = window.ATLAS_V11.getDayCheckinCount(g.key, d.day, rawCnt);
+        if (chk.done > 0) footHintHtml = `<span class="v13-c-hint done">✅ 已打卡 ${chk.done}/${chk.total} 站</span>`;
+      }
 
       return `
-        <button class="ts-day-card${isRet ? ' ret-card' : ''}" style="--dc:${d.color || '#2563EB'}" onclick="window.__tsOpenDay(${d.day}, null)">
-          <div class="ts-dc-top">
-            <div class="ts-dc-top-l">
-              <span class="ts-dc-badge">Day ${d.day}${isRet ? ' · 返程' : ''}</span>
-              <span class="ts-dc-wx" data-ts-dwx="${idx}">${esc(wxTxt)}</span>
-              ${dWarnPill}
+        <div class="v13-card${isRet ? ' ret' : ''}" role="button" tabindex="0" style="--dc:${isRet ? '#F97316' : (d.color || '#2563EB')}" onclick="window.__tsOpenDay(${d.day})">
+          <div class="v13-c-top">
+            <div class="v13-c-top-l">
+              <span class="v13-badge">Day ${d.day}${isRet ? ' · 返程' : ''}</span>
+              <span class="v13-date-wx" data-ts-dwx="${idx}">${esc(wxTxt)}</span>
             </div>
-            <span class="ts-dc-cost">花销 ¥${cSplit.dailyTotal.toLocaleString()}</span>
+            <span class="v13-cost">约 ¥${cSplit.dailyTotal.toLocaleString()}</span>
           </div>
-          <div class="ts-dc-theme">${esc(d.theme)}${isRet && !d.theme.includes('返程') ? ' & 返程' : ''}</div>
-          ${chainTxt ? `<div class="ts-dc-chain">📍 ${esc(chainTxt)}${isRet ? ' → 返程赴站' : ''}</div>` : ''}
-          <div class="ts-dc-ledger">
-            <div class="ts-dl-row"><span class="ts-dl-txt">🍜 <b>三餐：</b>${esc(eatLine)}</span><span class="ts-dl-val">¥${cSplit.eatCost}</span></div>
-            ${isRet ? `
-              <div class="ts-dc-hlbar ret"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(retHlTxt)}</span><span style="flex-shrink:0">¥${transOneWayGroup.toLocaleString()}</span></div>
-              <div class="ts-dl-row"><span class="ts-dl-txt">${retStayLine}</span><span class="ts-dl-val green">¥0</span></div>
-            ` : `
-              <div class="ts-dl-row"><span class="ts-dl-txt">${dayStayLine}</span><span class="ts-dl-val">¥${cSplit.stayCost}</span></div>
-              <div class="ts-dl-row"><span class="ts-dl-txt">🎟 <b>门票+市内行：</b>景区票与交通接驳(${tripState.people}人)</span><span class="ts-dl-val">¥${cSplit.miscCost}</span></div>
-            `}
+          <div class="v13-c-title">${esc(cardTitle)}</div>
+          ${routePickerHtml}
+          ${routeDigest ? `<div class="v13-c-route">📍 ${esc(routeDigest)}</div>` : ''}
+          <div class="v13-c-meta">
+            <div class="v13-c-meta-line">🍜 ${esc(eatShort)}</div>
+            <div class="v13-c-meta-line">${esc(stayMetaLine)}</div>
           </div>
-          <div class="ts-dc-foot">
-            <span class="ts-dc-micro">${esc(microHint)}</span>
-            <span class="ts-dc-go" style="color:${d.color || '#2563EB'}">${isRet ? '打开返程时空图 →' : '打开时空地图 →'}</span>
+          <div class="v13-c-foot">
+            ${footHintHtml}
+            <span class="v13-c-go">查看今日地图 →</span>
           </div>
-        </button>`;
+        </div>`;
     }).join('');
 
-    const totalCardCnt = itins.length + 1;
     const multiLegs = getMultiCityLegs();
     const multiTotalDays = multiLegs.reduce((s, x) => s + Number(x.days || 1), 0);
     const multiBarHtml = multiLegs.length > 1 ? `
-      <div class="v11-multi-bar">
+      <div class="v11-multi-bar" style="margin:0">
         <div class="v11-multi-chain">
           <span style="font-size:11.6px;font-weight:900;color:#1E3A8A">🚄 多城串游（共 ${multiLegs.length} 城 · ${multiTotalDays}天）：</span>
           ${multiLegs.map((lg, li) => {
             const act = (li === (tripState.activeLegIdx || 0));
-            const arrow = li > 0 ? `<span class="v11-leg-arrow">🚄 城际接驳 →</span>` : '';
+            const arrow = li > 0 ? `<span class="v11-leg-arrow">→</span>` : '';
             const rm = li > 0 ? `<span class="v11-leg-rm" title="移除该城" onclick="event.stopPropagation();window.__v11RemoveMultiLeg(${li})">✕</span>` : '';
             const numIco = ['①', '②', '③', '④'][li] || `${li + 1}.`;
             return `${arrow}<button class="v11-leg-pill${act ? ' active' : ''}" onclick="window.__v11SwitchMultiLeg(${li})">${numIco} ${esc(lg.city)} · ${lg.days}天${rm}</button>`;
           }).join('')}
         </div>
         <div class="v11-multi-acts">
-          <button class="v11-mini-btn indigo" onclick="window.__v11OpenMultiCity()">➕ 追加/换联游</button>
+          <button class="v11-mini-btn indigo" onclick="window.__v11OpenMultiCity()">➕ 调整联游</button>
         </div>
       </div>` : '';
-    const liveBadgeHdr = (tp && tp.isLiveVerified) ? `<span class="v11-live-badge">✅ 12306实时车次</span>` : '';
-    const savedCnt = (window.ATLAS_V11 && window.ATLAS_V11.listSavedTrips) ? window.ATLAS_V11.listSavedTrips().length : 0;
+
+    const liveDotHtml = (tp && tp.isLiveVerified) ? `<span class="v13-live-dot">12306实时</span>` : '';
 
     tripStageContent.innerHTML = `
-      <div class="ts-shell">
-        <div class="ts-masthead">
-          <div class="ts-mh-top">
-            <div>
-              <div class="ts-mh-title-row">
-                <div class="ts-mh-tt">${oObj ? esc(oObj.name) + ' → ' : ''}${esc(g.title)} · ${durTag}行程全案</div>
-                <span class="ts-mh-pill">📅 ${fmtMd(tripState.startDate)}~${fmtMd(endIso)}</span>
-                <span class="ts-mh-pill slate">👥 ${tripState.people}人 · ${tripState.rooms}间房</span>
-                ${liveBadgeHdr}
-                <span class="v11-net-pill ${navigator.onLine ? 'online' : 'offline'}" data-v11-net="1">${navigator.onLine ? '📡 离线可用' : '✈️ 离线缓存模式'}</span>
+      <div class="v13-shell">
+        <div class="v13-mast">
+          <div class="v13-mh-row">
+            <div class="v13-mh-left">
+              <div class="v13-title">
+                ${oObj ? `<button class="v13-city-btn" onclick="window.__openCityPicker()" title="点击更换出发城市">${esc(oObj.name)}</button><span class="v13-arrow">→</span>` : ''}
+                <button class="v13-city-btn" onclick="window.__openDestPicker()" title="点击更换目的地">${esc(g.title)}</button>
               </div>
-              <div class="ts-mh-sub">${esc(g.subtitle)}</div>
+              <span class="v13-dur-tag">${durTag}</span>
+              <button class="v13-meta-btn" onclick="window.__openTripCfg()" title="修改出发日期、天数与人数">📅 ${fmtMd(tripState.startDate)}–${fmtMd(endIso)} · ${tripState.people}人${tripState.rooms}间 ▾</button>
             </div>
-            <div class="ts-mh-right">
-              ${varSwitchHtml}
-              ${paceSegHtml}
-              ${modeToggleHtml}
-              <button class="ts-soft-btn" onclick="window.__v11OpenMultiCity()">🚄 多城串游</button>
-              <button class="ts-soft-btn" onclick="window.__v11OpenSavedTrips()">⭐ 收藏${savedCnt ? `(${savedCnt})` : ''}</button>
-              <button class="ts-soft-btn" onclick="window.__v11PrintPdf()">🖨️ 打印PDF</button>
-              <button class="ts-share-btn" onclick="window.__tsSharePlan(this)">📤 分享同款</button>
-              <button class="ts-export-btn" onclick="window.__tsExportPlainText(this)">📋 微信群行程</button>
-              <button class="ts-soft-btn" onclick="window.__openTripCfg()">⚙️ 改时间/人数</button>
-              <button class="ts-soft-btn" onclick="window.__openDestPicker()">🎯 换目的地</button>
-              <button class="ts-soft-btn" onclick="window.__openCityPicker()">🚩 换出发地</button>
+            <div class="v13-mh-right">
+              <div class="v13-pace" title="一键调整全天节奏松紧">
+                <button class="v13-pbtn${tripPaceMode === 'relaxed' ? ' active' : ''}" onclick="window.__tsSetPace('relaxed')">轻松</button>
+                <button class="v13-pbtn${tripPaceMode === 'normal' ? ' active' : ''}" onclick="window.__tsSetPace('normal')">标准</button>
+                <button class="v13-pbtn${tripPaceMode === 'rush' ? ' active' : ''}" onclick="window.__tsSetPace('rush')">暴走</button>
+              </div>
+              <button class="v13-act-btn" onclick="window.__v11OpenMultiCity()">🚄 多城串游</button>
+              <div class="v13-more-wrap">
+                <button class="v13-act-btn pri" onclick="window.__v13ToggleMoreMenu(event)">📤 分享与工具 ▾</button>
+                <div class="v13-menu" id="v13-more-menu" onclick="event.stopPropagation()">
+                  <button class="v13-mitem" onclick="window.__v13ToggleMoreMenu();window.__tsSharePlan(this)"><span>🔗 分享同款链接</span></button>
+                  <button class="v13-mitem" onclick="window.__v13ToggleMoreMenu();window.__tsExportPlainText(this)"><span>📋 复制微信群行程</span></button>
+                  <button class="v13-mitem" onclick="window.__v13ToggleMoreMenu();window.__v11PrintPdf()"><span>🖨️ 打印 / 保存 PDF</span></button>
+                  <button class="v13-mitem" onclick="window.__v13ToggleMoreMenu();window.__v11OpenSavedTrips()"><span>⭐ 我的收藏夹</span><span style="font-size:11px;color:#64748B">${savedCnt ? savedCnt + '条' : ''}</span></button>
+                  <div class="v13-mdiv"></div>
+                  ${modeSwitchItemHtml}
+                  ${varSwitchMenuHtml}
+                  <button class="v13-mitem" onclick="window.__v13ToggleMoreMenu();window.__openCityPicker()"><span>🚩 更换出发城市</span></button>
+                  <button class="v13-mitem" onclick="window.__v13ToggleMoreMenu();window.__openDestPicker()"><span>🎯 更换目的地</span></button>
+                </div>
+              </div>
             </div>
           </div>
+
           ${multiBarHtml}
 
-          <div class="ts-kpi-4">
-            <button class="ts-kpi-tile" onclick="window.__tsSetPrepTab('budget');window.__tsOpenDay('prep')">
-              <span class="ts-kpi-k">💰 ${bg.nPeople}人全程总预算（点看账本）</span>
-              <span class="ts-kpi-v orange">¥${(bg.groupTot || 0).toLocaleString()}<span class="ts-kpi-sub">人均¥${(bg.ppTot || 0).toLocaleString()}</span></span>
+          <div class="v13-kpi-strip">
+            <button class="v13-kpi-cell" onclick="window.__tsSetPrepTab('budget');window.__tsOpenDay('prep')">
+              <span class="v13-kk">${bg.nPeople}人全程预算</span>
+              <span class="v13-kv accent">¥${(bg.groupTot || 0).toLocaleString()}<span class="v13-ksub">人均 ¥${(bg.ppTot || 0).toLocaleString()}</span></span>
             </button>
-            <button class="ts-kpi-tile" onclick="window.__tsSetPrepTab('trans');window.__tsOpenDay('prep')">
-              <span class="ts-kpi-k">${useFlt ? '✈️ 往返直飞' : '🚄 往返高铁'}（${bg.nPeople}人）</span>
-              <span class="ts-kpi-v">¥${(bg.railTot || 0).toLocaleString()}<span class="ts-kpi-sub">${outBest ? esc(outBest.code) + ' · ' + esc(outBest.dur) : '点选车次'}</span></span>
+            <button class="v13-kpi-cell" onclick="window.__tsSetPrepTab('trans');window.__tsOpenDay('prep')">
+              <span class="v13-kk">${useFlt ? '往返直飞' : '往返高铁'} ${liveDotHtml}</span>
+              <span class="v13-kv">¥${(bg.railTot || 0).toLocaleString()}<span class="v13-ksub">${outBest ? esc(outBest.code) + ' · ' + esc(outBest.dur) : '点选车次'}</span></span>
             </button>
-            <button class="ts-kpi-tile" onclick="window.__tsSetPrepTab('hotel');window.__tsOpenDay('prep')">
-              <span class="ts-kpi-k">${staySum.isSplitActual ? '🏨 分晚住宿' : '🏨 已定大本营'}（${tripState.rooms}间×${nights}晚）</span>
-              <span class="ts-kpi-v">¥${(bg.hotelTot || 0).toLocaleString()}<span class="ts-kpi-sub">${esc(hotelLbl)}</span></span>
+            <button class="v13-kpi-cell" onclick="window.__tsSetPrepTab('hotel');window.__tsOpenDay('prep')">
+              <span class="v13-kk">${staySum.isSplitActual ? '分晚住宿' : '已定住宿'}（${tripState.rooms}间×${nights}晚）</span>
+              <span class="v13-kv">¥${(bg.hotelTot || 0).toLocaleString()}<span class="v13-ksub">${esc(hotelLbl)}</span></span>
             </button>
-            <div class="ts-kpi-tile">
-              <span class="ts-kpi-k">🌤️ 行程天气速览</span>
-              <div class="ts-wx-mini" id="ts-wx-strip">${wxMiniHtml}</div>
+            <div class="v13-kpi-cell static">
+              <span class="v13-kk">行程天气</span>
+              <div class="v13-wx-row" id="ts-wx-strip">${wxStripHtml}</div>
             </div>
           </div>
         </div>
 
         ${topAlertBarsHtml}
 
-        <div class="ts-sec-hd">
-          <div class="ts-sec-tt">🗓️ 全程 ${totalCardCnt} 张旅程卡片（先定住宿与车次 → 每日全要素时空地图 → 返程收官）</div>
-          <div class="ts-sec-sub">${isOrderSwapped ? '<button class="ts-bk-copy" onclick="window.__tsResetDayOrder()">↩ 恢复默认天数顺序</button> · ' : ''}三餐、住宿、抵站返程均已直接融入每日地图</div>
+        <div class="v13-sec-hd">
+          <div class="v13-sec-tt">
+            <span>行程规划</span>
+            <span class="v13-sec-hint">可在下方卡片先选好当日路线，点击卡片进入对应地图</span>
+          </div>
+          ${isOrderSwapped ? '<button class="ts-bk-copy" onclick="window.__tsResetDayOrder()">↩ 恢复默认天数顺序</button>' : ''}
         </div>
-        <div class="ts-days-grid">${prepCardHtml}${dayCardsHtml}</div>
+        <div class="v13-grid">${prepCardHtml}${dayCardsHtml}</div>
       </div>`;
   }
 
@@ -8015,12 +8145,13 @@ button.ts-kpi-tile:hover{border-color:#2563EB;background:#EFF6FF;transform:trans
         return `<button class="v12-dp${Number(d.day) === tripStageDay ? ' act' : ''}" style="--dc:${isLast ? '#7C3AED' : (d.color || '#2563EB')}" onclick="window.__tsOpenDay(${d.day})">Day ${d.day}${isLast ? '·返' : ''}</button>`;
       }).join('');
 
-    const modeSegHtml = `
-      <div class="v12-seg">
-        <button class="v12-sb${!activeSm ? ' act' : ''}" onclick="window.__tsSwitchMiniMode(null)">🗺️ 全天路线</button>
-        ${allMicros.map(sm => `<button class="v12-sb${activeSm && activeSm.id === sm.id ? ' act' : ''}" onclick="window.__tsSwitchMiniMode('${esc(sm.id)}')">${esc(sm.icon)} ${esc(sm.shortTitle)}</button>`).join('')}
-      </div>
-      ${!activeSm ? `<button class="v12-rain-toggle${isRainOn ? ' on' : ''}" onclick="window.__v11ToggleRain(${dIdx})" title="遇雨一键切换室内防雨备选线">${isRainOn ? '☔ 防雨线已开 · 切回晴天' : (isRainWx ? '☔ 预报有雨 · 切室内线' : '☔ 防雨线')}</button>` : ''}`;
+    const modeSegHtml = activeSm
+      ? `<button class="v12-rain-toggle" onclick="window.__v13SwitchToMainInDay(${dIdx})">🗺️ 切回全天主线</button>`
+      : (isRainOn
+          ? `<button class="v12-rain-toggle on" onclick="window.__v11ToggleRain(${dIdx})" title="切回晴天经典路线">☀️ 切回晴天路线</button>`
+          : (isRainWx
+              ? `<button class="v12-rain-toggle" onclick="window.__v11ToggleRain(${dIdx})" title="遇雨一键切换室内防雨备选线">☔ 有雨 · 切室内线</button>`
+              : `<button class="v12-rain-toggle subtle" onclick="window.__v11ToggleRain(${dIdx})" title="遇雨一键切换室内防雨备选线">☔ 防雨备选</button>`));
 
     const checkinStat = (window.ATLAS_V11 && window.ATLAS_V11.getDayCheckinCount) ? window.ATLAS_V11.getDayCheckinCount(g.key, dObj.day, tlItems) : { done: 0, total: 0 };
 
@@ -8059,9 +8190,9 @@ button.ts-kpi-tile:hover{border-color:#2563EB;background:#EFF6FF;transform:trans
     const leftTitle = activeSm ? `${activeSm.icon} ${activeSm.shortTitle}（${tlItems.length}站）`
       : `Day ${dObj.day}${isRetDay ? ' 返程' : ''} 时间轴（${tlItems.length}站）`;
     const statusChipHtml = isRainOn
-      ? `<span class="v12-status-pill">☔ 室内恒温不淋雨</span>`
+      ? `<button class="v12-status-pill rain-on" onclick="window.__v11ToggleRain(${dIdx})" title="点击切回晴天路线">☔ 室内防雨 · 点切晴天</button>`
       : (isRainWx && !activeSm
-          ? `<button class="v12-status-pill rain" style="border:none;font-family:inherit" onclick="window.__v11ToggleRain(${dIdx})">☔ 有雨 · 点切室内线</button>`
+          ? `<button class="v12-status-pill rain" onclick="window.__v11ToggleRain(${dIdx})">☔ 有雨 · 点切室内线</button>`
           : `<span class="v12-status-pill${paceInfo.heavy ? ' heavy' : ''}">${esc(paceInfo.heavy ? '⚡ 体力日 · 穿运动鞋' : '✅ 顺路不绕 · 含交通缓冲')}</span>`);
 
     activeDayRenderCtx = { g, dObj, dIdx, itins, activeSm, isRainOn, overflowHtml, skippedHtml };
@@ -8086,7 +8217,7 @@ button.ts-kpi-tile:hover{border-color:#2563EB;background:#EFF6FF;transform:trans
             <div class="v12-lhd">
               <div class="v12-lhd-top">
                 <span class="v12-lhd-tt">${esc(leftTitle)}</span>
-                ${checkinStat.total > 0 ? `<span class="v11-progress-pill">✅ 已打卡 ${checkinStat.done}/${checkinStat.total}</span>` : ''}
+                ${checkinStat.total > 0 ? `<span class="v11-progress-pill" id="v11-day-progress">✅ 已打卡 ${checkinStat.done}/${checkinStat.total}</span>` : ''}
               </div>
               <div class="v12-lhd-meta">
                 <span id="ts-day-wx" data-ts-didx="${dIdx}">${esc(wxTxt)}</span>

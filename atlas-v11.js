@@ -460,14 +460,28 @@
   function isRainModeOn(cityKey, dayIdx) {
     return Boolean(editsState.rainDays && editsState.rainDays[cityKey] && editsState.rainDays[cityKey][String(dayIdx)]);
   }
-  function toggleRainMode(cityKey, dayIdx) {
+  function setRainMode(cityKey, dayIdx, on) {
     if (!editsState.rainDays) editsState.rainDays = {};
     if (!editsState.rainDays[cityKey]) editsState.rainDays[cityKey] = {};
-    const cur = Boolean(editsState.rainDays[cityKey][String(dayIdx)]);
-    if (cur) delete editsState.rainDays[cityKey][String(dayIdx)];
-    else editsState.rainDays[cityKey][String(dayIdx)] = true;
+    if (on) editsState.rainDays[cityKey][String(dayIdx)] = true;
+    else delete editsState.rainDays[cityKey][String(dayIdx)];
     persistEdits();
-    return !cur;
+    return Boolean(on);
+  }
+  function toggleRainMode(cityKey, dayIdx) {
+    const cur = isRainModeOn(cityKey, dayIdx);
+    return setRainMode(cityKey, dayIdx, !cur);
+  }
+  function getDayMicroChoice(cityKey, dayIdx) {
+    return (editsState.dayMicro && editsState.dayMicro[cityKey] && editsState.dayMicro[cityKey][String(dayIdx)]) || null;
+  }
+  function setDayMicroChoice(cityKey, dayIdx, microId) {
+    if (!editsState.dayMicro) editsState.dayMicro = {};
+    if (!editsState.dayMicro[cityKey]) editsState.dayMicro[cityKey] = {};
+    if (microId) editsState.dayMicro[cityKey][String(dayIdx)] = String(microId);
+    else delete editsState.dayMicro[cityKey][String(dayIdx)];
+    persistEdits();
+    return microId || null;
   }
 
   // Geocode helper (OpenStreetMap Nominatim with graceful fallback to city center offset)
@@ -835,7 +849,10 @@
     closeModal: closeV11Modal,
     getRainIndoorSpots,
     isRainModeOn,
+    setRainMode,
     toggleRainMode,
+    getDayMicroChoice,
+    setDayMicroChoice,
     getCustomHotels,
     addCustomHotel,
     removeCustomHotel,
