@@ -11,6 +11,7 @@
   const EDITS_LS_KEY = 'xiaolan_v11_edits_v1';
   const SAVED_LS_KEY = 'xiaolan_v11_saved_trips_v1';
   const CHECKIN_LS_KEY = 'xiaolan_v11_checkins_v1';
+  const PREP_LS_KEY = 'xiaolan_trip_prep_v1';
 
   function esc(s) {
     return String(s == null ? '' : s)
@@ -128,10 +129,10 @@
     if (bd) { bd.classList.remove('open'); bd.innerHTML = ''; }
   }
 
-  function openNavPicker(st, prevSt, isOverseas, cityTitle) {
+  function openNavPicker(st, prevSt, isOverseas, cityTitle, isDriveMode) {
     if (!st) return;
     const isF = Boolean(isOverseas || st.wgs);
-    const isWalk = Boolean(st.hopFromPrev && st.hopFromPrev.isWalk);
+    const isWalk = Boolean(!isDriveMode && st.hopFromPrev && st.hopFromPrev.isWalk);
     const hasPrev = Boolean(prevSt && prevSt.pinKey !== st.pinKey);
     const nm = st.name || st.shortNm || '目的地';
     const qName = `${cityTitle || ''} ${nm}`.trim();
@@ -139,28 +140,37 @@
     const cards = [];
     if (!isF) {
       // 1. 高德地图 (GCJ-02)
+      const amapMode = isDriveMode ? 'car' : (isWalk ? 'walk' : 'bus');
+      const amapSub = isDriveMode ? '驾车精准路线导航（避堵）' : (hasPrev ? (isWalk ? '上一站 → 步行精准导航' : '上一站 → 公交/地铁导航') : '精准定位与打车');
       const amapUrl = hasPrev
-        ? `https://uri.amap.com/navigation?from=${prevSt.lng.toFixed(6)},${prevSt.lat.toFixed(6)},${encodeURIComponent(prevSt.shortNm || prevSt.name)}&to=${st.lng.toFixed(6)},${st.lat.toFixed(6)},${encodeURIComponent(nm)}&mode=${isWalk ? 'walk' : 'bus'}&coordinate=gaode&callnative=1`
+        ? `https://uri.amap.com/navigation?from=${prevSt.lng.toFixed(6)},${prevSt.lat.toFixed(6)},${encodeURIComponent(prevSt.shortNm || prevSt.name)}&to=${st.lng.toFixed(6)},${st.lat.toFixed(6)},${encodeURIComponent(nm)}&mode=${amapMode}&coordinate=gaode&callnative=1`
         : `https://uri.amap.com/marker?position=${st.lng.toFixed(6)},${st.lat.toFixed(6)}&name=${encodeURIComponent(nm)}&coordinate=gaode&callnative=1`;
-      cards.push({ ico: '🗺️', nm: '高德地图', sub: hasPrev ? (isWalk ? '上一站 → 步行精准导航' : '上一站 → 公交/地铁导航') : '精准定位与打车', url: amapUrl });
+      cards.push({ ico: '🗺️', nm: '高德地图', sub: amapSub, url: amapUrl });
 
       // 2. 百度地图 (BD-09)
       const bdDest = gcj02ToBd09(st.lat, st.lng);
+      const bdMode = isDriveMode ? 'driving' : (isWalk ? 'walking' : 'transit');
       let bdUrl = `https://api.map.baidu.com/marker?location=${bdDest[0].toFixed(6)},${bdDest[1].toFixed(6)}&title=${encodeURIComponent(nm)}&content=${encodeURIComponent(qName)}&output=html&coord_type=bd09ll`;
       if (hasPrev) {
         const bdOrig = gcj02ToBd09(prevSt.lat, prevSt.lng);
-        bdUrl = `https://api.map.baidu.com/direction?origin=latlng:${bdOrig[0].toFixed(6)},${bdOrig[1].toFixed(6)}|name:${encodeURIComponent(prevSt.shortNm || prevSt.name)}&destination=latlng:${bdDest[0].toFixed(6)},${bdDest[1].toFixed(6)}|name:${encodeURIComponent(nm)}&mode=${isWalk ? 'walking' : 'transit'}&region=${encodeURIComponent(cityTitle || '')}&output=html&coord_type=bd09ll`;
+        bdUrl = `https://api.map.baidu.com/direction?origin=latlng:${bdOrig[0].toFixed(6)},${bdOrig[1].toFixed(6)}|name:${encodeURIComponent(prevSt.shortNm || prevSt.name)}&destination=latlng:${bdDest[0].toFixed(6)},${bdDest[1].toFixed(6)}|name:${encodeURIComponent(nm)}&mode=${bdMode}&region=${encodeURIComponent(cityTitle || '')}&output=html&coord_type=bd09ll`;
       }
-      cards.push({ ico: '🐻', nm: '百度地图', sub: '已自动换算 BD-09 坐标', url: bdUrl });
+      cards.push({ ico: '🐻', nm: '百度地图', sub: isDriveMode ? '驾车导航（已换算 BD-09）' : '已自动换算 BD-09 坐标', url: bdUrl });
 
-      // 3. 苹果地图 (iOS 原生支持 GCJ-02/国内高德底图)
+      // 3. 苹果地图
+      const appleDir = isDriveMode ? 'd' : (isWalk ? 'w' : 'r');
       const appleUrl = hasPrev
-        ? `https://maps.apple.com/?saddr=${prevSt.lat.toFixed(6)},${prevSt.lng.toFixed(6)}&daddr=${st.lat.toFixed(6)},${st.lng.toFixed(6)}&dirflg=${isWalk ? 'w' : 'r'}`
+        ? `https://maps.apple.com/?saddr=${prevSt.lat.toFixed(6)},${prevSt.lng.toFixed(6)}&daddr=${st.lat.toFixed(6)},${st.lng.toFixed(6)}&dirflg=${appleDir}`
         : `https://maps.apple.com/?q=${encodeURIComponent(nm)}&ll=${st.lat.toFixed(6)},${st.lng.toFixed(6)}`;
-      cards.push({ ico: '🍎', nm: '苹果地图 (iOS)', sub: 'iPhone 锁屏/手表顺手导航', url: appleUrl });
+      cards.push({ ico: '🍎', nm: '苹果地图 (iOS)', sub: isDriveMode ? 'CarPlay / iPhone 驾车导航' : 'iPhone 锁屏/手表顺手导航', url: appleUrl });
 
-      // 4. 大字打车问路卡
-      cards.push({ ico: '🚕', nm: '大字打车问路卡', sub: '亮屏给司机/路人看，一键复制地址', action: 'taxi' });
+      // 4. 自驾模式专属：附近停车场一键检索！
+      if (isDriveMode) {
+        const parkUrl = `https://uri.amap.com/search?keyword=${encodeURIComponent(`${cityTitle || ''} ${st.shortNm || nm} 停车场`)}&center=${st.lng.toFixed(6)},${st.lat.toFixed(6)}&callnative=1`;
+        cards.push({ ico: '🅿️', nm: '查附近停车场', sub: '高德直搜该景点周边车位与收费', url: parkUrl });
+      } else {
+        cards.push({ ico: '🚕', nm: '大字打车问路卡', sub: '亮屏给司机/路人看，一键复制地址', action: 'taxi' });
+      }
     } else {
       const gUrl = hasPrev
         ? `https://www.google.com/maps/dir/?api=1&origin=${prevSt.lat.toFixed(5)},${prevSt.lng.toFixed(5)}&destination=${st.lat.toFixed(5)},${st.lng.toFixed(5)}&travelmode=${isWalk ? 'walking' : 'transit'}`
@@ -501,6 +511,68 @@
     if (editsState.actualBudget) delete editsState.actualBudget[tripKey];
     persistEdits();
   }
+  function resetDayEdits(cityKey, origDay, dayIdx) {
+    const k = String(cityKey || '');
+    const od = Number(origDay || 1);
+    const di = String(dayIdx);
+    if (editsState.customSpots && Array.isArray(editsState.customSpots[k])) {
+      editsState.customSpots[k] = editsState.customSpots[k].filter(s => Number(s.day) !== od);
+    }
+    if (editsState.spotDayMap && editsState.spotDayMap[k]) {
+      Object.keys(editsState.spotDayMap[k]).forEach(sq => {
+        if (Number(editsState.spotDayMap[k][sq]) === od) delete editsState.spotDayMap[k][sq];
+      });
+    }
+    if (editsState.spotOrderMap && editsState.spotOrderMap[k]) {
+      delete editsState.spotOrderMap[k][String(od)];
+    }
+    if (editsState.rainDays && editsState.rainDays[k]) {
+      delete editsState.rainDays[k][di];
+    }
+    if (editsState.dayMicro && editsState.dayMicro[k]) {
+      delete editsState.dayMicro[k][di];
+    }
+    persistEdits();
+  }
+
+  function hasDayCustomEdits(cityKey, origDay, dayIdx) {
+    const k = String(cityKey || '');
+    const od = Number(origDay || 1);
+    const di = String(dayIdx);
+    const hasCustom = Boolean(editsState.customSpots && Array.isArray(editsState.customSpots[k]) && editsState.customSpots[k].some(s => Number(s.day) === od));
+    const hasOrder = Boolean(editsState.spotOrderMap && editsState.spotOrderMap[k] && Array.isArray(editsState.spotOrderMap[k][String(od)]) && editsState.spotOrderMap[k][String(od)].length);
+    const hasMove = Boolean(editsState.spotDayMap && editsState.spotDayMap[k] && Object.values(editsState.spotDayMap[k]).some(v => Number(v) === od));
+    const hasRain = Boolean(editsState.rainDays && editsState.rainDays[k] && editsState.rainDays[k][di]);
+    const hasMicro = Boolean(editsState.dayMicro && editsState.dayMicro[k] && editsState.dayMicro[k][di]);
+    return hasCustom || hasOrder || hasMove || hasRain || hasMicro;
+  }
+
+  function exportAllUserHistory() {
+    return {
+      schema: 'xiaolan-atlas-history-v1',
+      exportedAt: new Date().toISOString(),
+      edits: loadJson(EDITS_LS_KEY, {}),
+      savedTrips: loadJson(SAVED_LS_KEY, []),
+      checkins: loadJson(CHECKIN_LS_KEY, {}),
+      prep: loadJson(PREP_LS_KEY, {})
+    };
+  }
+
+  function importAllUserHistory(payload) {
+    if (!payload || typeof payload !== 'object') return false;
+    if (payload.edits && typeof payload.edits === 'object') {
+      Object.assign(editsState, payload.edits);
+      persistEdits();
+    }
+    if (Array.isArray(payload.savedTrips)) saveJson(SAVED_LS_KEY, payload.savedTrips.slice(0, 40));
+    if (payload.checkins && typeof payload.checkins === 'object') {
+      Object.assign(checkinsState, payload.checkins);
+      persistCheckins();
+    }
+    if (payload.prep && typeof payload.prep === 'object') saveJson(PREP_LS_KEY, payload.prep);
+    return true;
+  }
+
   function getDayMicroChoice(cityKey, dayIdx) {
     return (editsState.dayMicro && editsState.dayMicro[cityKey] && editsState.dayMicro[cityKey][String(dayIdx)]) || null;
   }
@@ -592,6 +664,17 @@
           <div class="v11-modal-body">
             ${currentMeta ? `<button class="v11-mini-btn indigo" style="width:100%;justify-content:center;padding:9px 14px;font-size:13px" onclick="window.ATLAS_V11._saveCur()">⭐ 立即收藏当前行程：${esc(currentMeta.title)}</button>` : ''}
             ${rowsHtml}
+            <div class="v16-sync-box">
+              <div class="v16-sync-hd">
+                <span>💾 个人历史数据备份与迁移</span>
+                <span style="font-size:10.8px;font-weight:700;color:#64748B">含收藏 · 打卡 · 实际账本</span>
+              </div>
+              <div class="v16-sync-row">
+                <button class="v11-mini-btn" style="flex:1;justify-content:center" onclick="window.ATLAS_V11._exportJson()">📤 导出备份文件 (.json)</button>
+                <button class="v11-mini-btn emerald" style="flex:1;justify-content:center" onclick="document.getElementById('v16-imp-file').click()">📥 导入恢复记录</button>
+                <input type="file" id="v16-imp-file" accept=".json,application/json" style="display:none" onchange="window.ATLAS_V11._importJsonFile(this)" />
+              </div>
+            </div>
           </div>
         </div>`);
     };
@@ -602,6 +685,34 @@
     };
     window.ATLAS_V11._delSaved = (id) => { deleteSavedTrip(id); renderBody(); };
     window.ATLAS_V11._loadSaved = (hash) => { closeV11Modal(); if (onLoadHash) onLoadHash(hash); };
+    window.ATLAS_V11._exportJson = () => {
+      const data = exportAllUserHistory();
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      const dt = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+      a.download = `xiaolan-atlas-backup-${dt}.json`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+      if (window.__showTsToast) window.__showTsToast('📤 已导出历史备份文件，发微信文件传输助手即可跨设备恢复！');
+    };
+    window.ATLAS_V11._importJsonFile = (inp) => {
+      const f = inp && inp.files && inp.files[0];
+      if (!f) return;
+      const rd = new FileReader();
+      rd.onload = () => {
+        try {
+          const obj = JSON.parse(String(rd.result || '{}'));
+          if (importAllUserHistory(obj)) {
+            if (window.__showTsToast) window.__showTsToast('✅ 历史记录已恢复，正在刷新同步...');
+            setTimeout(() => location.reload(), 600);
+          }
+        } catch (_) {
+          if (window.__showTsToast) window.__showTsToast('备份文件格式不正确，请确认选择 .json 备份文件');
+        }
+      };
+      rd.readAsText(f);
+    };
     renderBody();
   }
 
@@ -882,6 +993,10 @@
     toggleRainMode,
     getDayMicroChoice,
     setDayMicroChoice,
+    resetDayEdits,
+    hasDayCustomEdits,
+    exportAllUserHistory,
+    importAllUserHistory,
     isHotelLocked,
     setHotelLocked,
     getActualBudget,
