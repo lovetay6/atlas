@@ -893,7 +893,7 @@ button.ts-kpi-tile:hover{border-color:#2563EB;background:#EFF6FF;transform:trans
   .route-card{left:8px!important;right:8px!important;bottom:8px;max-height:48dvh;overflow-y:auto;padding:10px 12px;border-radius:18px}
 }
 </style>
-<link rel="stylesheet" href="./atlas-v11.css?v=17.3">
+<link rel="stylesheet" href="./atlas-v11.css?v=17.4">
 </head>
 <body>
 <div id="app">
@@ -9183,7 +9183,7 @@ button.ts-kpi-tile:hover{border-color:#2563EB;background:#EFF6FF;transform:trans
     const dDisp = getDestShortDisplay(dObj) || dObj.name;
     const dPair = resolvePair(dObj.lat, dViewLng, Boolean(dObj.isWgs));
     const dPin = L.marker(dPair.cur(), { icon: makePinIcon('终', '#059669', false), zIndexOffset: 820 }).addTo(routeLayer);
-    dPin.bindTooltip(`<div class="gt-hd"><span class="gt-tag" style="background:#059669">已选终点</span><span class="gt-nm">${esc(dDisp)}</span></div>`, { permanent: true, direction: oObj ? 'right' : 'top', offset: oObj ? [18, 0] : [0, -20], className: 'glass-tip v17-focus-tip' });
+    dPin.bindTooltip(`<div class="gt-hd"><span class="gt-tag" style="background:#059669">已选终点</span><span class="gt-nm">${esc(dDisp)}</span></div>`, { permanent: true, direction: 'top', offset: [0, -18], className: 'glass-tip v17-focus-tip' });
     if (!dObj.isWgs) routeDualListeners.push(useW => dPin.setLatLng(useW ? dPair.wPt : dPair.gPt));
 
     if (oObj) {
@@ -9191,7 +9191,7 @@ button.ts-kpi-tile:hover{border-color:#2563EB;background:#EFF6FF;transform:trans
       const oNLng = normWgsLng(oObj.lng);
       const oPair = resolvePair(oObj.lat, oViewLng, Boolean(oObj.isWgs));
       const oPin = L.marker(oPair.cur(), { icon: makePinIcon('发', '#6D28D9', false), zIndexOffset: 810 }).addTo(routeLayer);
-      oPin.bindTooltip(`<div class="gt-hd"><span class="gt-tag" style="background:#6D28D9">出发</span><span class="gt-nm">${esc(oObj.name)}</span></div>`, { permanent: true, direction: 'left', offset: [-18, 0], className: 'glass-tip v17-origin-tip' });
+      oPin.bindTooltip(`<div class="gt-hd"><span class="gt-tag" style="background:#6D28D9">出发</span><span class="gt-nm">${esc(oObj.name)}</span></div>`, { permanent: true, direction: 'top', offset: [0, -18], className: 'glass-tip v17-origin-tip' });
       if (!oObj.isWgs) routeDualListeners.push(useW => oPin.setLatLng(useW ? oPair.wPt : oPair.gPt));
 
       const oWgs = (oObj.isWgs || outOfChina(oObj.lat, oNLng)) ? [oObj.lat, oNLng] : gcj02ToWgs84(oObj.lat, oNLng);
@@ -9215,6 +9215,10 @@ button.ts-kpi-tile:hover{border-color:#2563EB;background:#EFF6FF;transform:trans
       }
       if (shouldFit) {
         const pad = getFitPadding();
+        if (window.innerWidth <= 768) {
+          pad.paddingTopLeft = [Math.max(pad.paddingTopLeft[0], 54), pad.paddingTopLeft[1] + 22];
+          pad.paddingBottomRight = [Math.max(pad.paddingBottomRight[0], 76), pad.paddingBottomRight[1] + 12];
+        }
         map.flyToBounds(L.latLngBounds(gcPts), Object.assign({ maxZoom: isIntl ? 5.2 : 8.2, duration: 0.75 }, pad));
       }
     } else if (shouldFit) {
