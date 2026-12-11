@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#1D4ED8">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="stylesheet" href="./leaflet.css">
-<link rel="stylesheet" href="./atlas-v11.css?v=13.1">
+<link rel="stylesheet" href="./atlas-v11.css?v=13.2">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{width:100%;height:100%;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;background:#E8F1FA;color:#0F172A}
@@ -7628,6 +7628,9 @@ button.ts-kpi-tile:hover{border-color:#2563EB;background:#EFF6FF;transform:trans
 
     tripStageContent.innerHTML = `
       <div class="v13-shell">
+        <div class="v13-topnav">
+          <button class="v12-btn-back" onclick="window.__tripStageBack()">← 返回大地图</button>
+        </div>
         <div class="v13-mast">
           <div class="v13-mh-row">
             <div class="v13-mh-left">
@@ -8276,7 +8279,7 @@ button.ts-kpi-tile:hover{border-color:#2563EB;background:#EFF6FF;transform:trans
       destroyDayMiniMap();
       tripStageLevel = 0;
       document.body.classList.remove('trip-stage-active');
-      tripStageEl.classList.remove('open', 'v12-day-mode');
+      tripStageEl.classList.remove('open', 'v12-day-mode', 'v13-ov-mode');
       return;
     }
     window.__clearProbe();
@@ -8284,6 +8287,7 @@ button.ts-kpi-tile:hover{border-color:#2563EB;background:#EFF6FF;transform:trans
     tripStageEl.classList.add('open');
     const isDaySplit = (tripStageLevel === 2 && tripStageDay !== 'prep');
     tripStageEl.classList.toggle('v12-day-mode', isDaySplit);
+    tripStageEl.classList.toggle('v13-ov-mode', tripStageLevel === 1);
     if (tsBackBtn) {
       tsBackBtn.textContent = tripStageLevel === 2 ? '← 返回整个行程' : '← 返回大地图';
     }

@@ -159,7 +159,7 @@
 
 /* ==================== v12 CLEAN 38/62 SPLIT-PANE DAY WORKSPACE (ZERO OVERLAYS ON MAP!) ==================== */
 .trip-stage.v12-day-mode{padding:11px 15px 13px;overflow:hidden}
-.trip-stage.v12-day-mode #ts-back-btn{display:none!important}
+.trip-stage.v12-day-mode #ts-back-btn,.trip-stage.v13-ov-mode #ts-back-btn{display:none!important}
 .v12-day-shell{max-width:1480px;margin:0 auto;height:calc(100dvh - 24px);display:flex;flex-direction:column;gap:9px}
 
 /* Single Unified Clean Top Bar */
@@ -295,7 +295,8 @@
 }
 
 /* ==================== v13 CALM BREATHABLE APPLE BENTO OVERVIEW ==================== */
-.v13-shell{max-width:1180px;margin:0 auto;padding:6px 4px 36px;display:flex;flex-direction:column;gap:20px}
+.v13-shell{max-width:1180px;margin:0 auto;padding:6px 4px 36px;display:flex;flex-direction:column;gap:16px}
+.v13-topnav{display:flex;align-items:center;justify-content:space-between;gap:10px}
 
 .v13-mast{background:rgba(255,255,255,.95);backdrop-filter:blur(16px);border:1px solid rgba(203,213,225,.78);border-radius:24px;padding:22px 26px 20px;box-shadow:0 12px 36px rgba(15,23,42,.05);display:flex;flex-direction:column;gap:18px}
 .v13-mh-row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
@@ -344,7 +345,8 @@
 
 /* Quiet Section Header */
 .v13-sec-hd{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:0 4px;flex-wrap:wrap}
-.v13-sec-tt{font-size:15.5px;font-weight:900;color:#0F172A;display:flex;align-items:center;gap:10px}
+.v13-sec-tt{font-size:15.5px;font-weight:900;color:#0F172A;display:flex;align-items:baseline;gap:6px 10px;flex-wrap:wrap}
+.v13-sec-tt>span:first-child{white-space:nowrap;flex-shrink:0}
 .v13-sec-hint{font-size:12.5px;font-weight:600;color:#64748B}
 
 /* Breathable Spacious Journey Cards Grid */
