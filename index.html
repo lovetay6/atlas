@@ -6173,7 +6173,7 @@ button.ts-kpi-tile:hover{border-color:#2563EB;background:#EFF6FF;transform:trans
     const rKey = `${tp.originCity || ''}|${tp.destCity || ''}|${mode}`;
     const outs = (trObj && trObj.out) || [];
     const rets = (trObj && trObj.ret) || [];
-    const defOut = outs.length > 1 && mode === 'hsr' ? 1 : 0;
+    const defOut = (outs[0] && outs[0].isLive) ? 0 : (outs.length > 1 && mode === 'hsr' ? 1 : 0);
     const outIdx = Math.max(0, Math.min((rKey in selectedOutIdxMap) ? selectedOutIdxMap[rKey] : defOut, Math.max(0, outs.length - 1)));
     const retIdx = Math.max(0, Math.min((rKey in selectedRetIdxMap) ? selectedRetIdxMap[rKey] : 0, Math.max(0, rets.length - 1)));
     return { mode, trObj, rKey, outIdx, retIdx, outLeg: outs[outIdx] || null, retLeg: rets[retIdx] || null };

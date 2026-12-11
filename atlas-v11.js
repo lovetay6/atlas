@@ -206,12 +206,14 @@
   };
 
   function openTaxiCard(placeName, cityTitle, metaHint, isOverseas) {
-    const cleanCity = String(cityTitle || '').replace(/市$/, '').split(/[·\s]/)[0];
+    const rawCity = String(cityTitle || '');
+    const dictKey = Object.keys(OVERSEAS_TAXI_DICT).find(k => rawCity.includes(k));
+    const cleanCity = dictKey || rawCity.replace(/市$/, '').split(/[·\s]/).pop();
     const cleanPlace = String(placeName || '').replace(/^晚餐\s*·\s*|^午餐\s*·\s*|^早餐\s*·\s*|^返回\s*|^入住\s*/, '').trim();
     let sayTxt = '🚕 师傅您好，请带我去这里';
     let localLine = '';
     if (isOverseas) {
-      const d = OVERSEAS_TAXI_DICT[cleanCity];
+      const d = OVERSEAS_TAXI_DICT[dictKey || cleanCity];
       sayTxt = d ? d.say : '🚕 Please take me to this address';
       if (d && d.map) {
         const hitK = Object.keys(d.map).find(k => cleanPlace.includes(k));

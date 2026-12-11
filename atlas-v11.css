@@ -52,7 +52,8 @@
 .v11-op-btn{border:1px solid #E2E8F0;background:#F8FAFC;color:#475569;font-size:10.5px;font-weight:800;padding:1.5px 6px;border-radius:6px;cursor:pointer;font-family:inherit;line-height:1.35}
 .v11-op-btn:hover{border-color:#60A5FA;background:#EFF6FF;color:#1D4ED8}
 .v11-add-spot-bar{padding:8px 10px;border-top:1px dashed #CBD5E1;background:rgba(248,251,255,.95);display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
-.v11-progress-pill{font-size:10.8px;font-weight:900;color:#047857;background:#ECFDF5;border:1px solid #A7F3D0;padding:2px 8px;border-radius:999px}
+.v11-progress-pill{font-size:10.8px;font-weight:900;color:#047857;background:#ECFDF5;border:1px solid #A7F3D0;padding:2px 7px;border-radius:999px;white-space:nowrap;flex-shrink:0}
+.ts-tl-fold{white-space:nowrap;flex-shrink:0}
 
 /* Live GPS Floating Status & Marker */
 .v11-gps-btn{border:1.2px solid #93C5FD;background:rgba(255,255,255,.95);color:#1D4ED8;font-size:11.4px;font-weight:900;padding:4.5px 9px;border-radius:9px;cursor:pointer;font-family:inherit}
@@ -65,7 +66,7 @@
 /* Shared Glass Modal Backdrop for v11 Popups (Bookmarks, Custom Spot, Multi-City, Nav Picker, Taxi Card) */
 .v11-backdrop{position:fixed;inset:0;z-index:3600;background:rgba(15,23,42,.52);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:16px}
 .v11-backdrop.open{display:flex}
-.v11-modal{width:min(560px,100%);max-height:min(86dvh,680px);background:rgba(248,251,255,.98);border:1.5px solid #BFDBFE;border-radius:22px;box-shadow:0 24px 60px rgba(15,23,42,.34);display:flex;flex-direction:column;overflow:hidden;animation:cpPop .18s cubic-bezier(.22,1,.36,1)}
+.v11-modal{width:min(560px,100%);max-height:min(86dvh,680px);background:#F8FBFF;border:1.5px solid #BFDBFE;border-radius:22px;box-shadow:0 24px 60px rgba(15,23,42,.34);display:flex;flex-direction:column;overflow:hidden}
 .v11-modal-hd{padding:13px 17px;background:linear-gradient(135deg,#0F172A 0%,#1D4ED8 70%,#0284C7 100%);color:#FFF;display:flex;align-items:center;justify-content:space-between;gap:10px}
 .v11-modal-tt{font-size:15px;font-weight:900}
 .v11-modal-sub{font-size:11.2px;color:#DBEAFE;font-weight:700;margin-top:2px}
