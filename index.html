@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#1D4ED8">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="stylesheet" href="./leaflet.css">
-<link rel="stylesheet" href="./atlas-v11.css?v=16.1">
+<link rel="stylesheet" href="./atlas-v11.css?v=16.2">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{width:100%;height:100%;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;background:#E8F1FA;color:#0F172A}
@@ -1128,7 +1128,7 @@ button.ts-kpi-tile:hover{border-color:#2563EB;background:#EFF6FF;transform:trans
 <script src="./scenic-maps.js"></script>
 <script src="./transport-data.js"></script>
 <script src="./city-guides.js"></script>
-<script src="./atlas-v11.js?v=16.1"></script>
+<script src="./atlas-v11.js?v=16.2"></script>
 <script src="./hotel-ota.js?v=15.0"></script>
 <script>
 (function() {
@@ -8074,7 +8074,7 @@ button.ts-kpi-tile:hover{border-color:#2563EB;background:#EFF6FF;transform:trans
       }
 
       return `
-        <div class="v13-card${isRet ? ' ret' : ''}" role="button" tabindex="0" style="--dc:${isRet ? '#F97316' : (d.color || '#2563EB')}" onclick="window.__tsOpenDay(${d.day})">
+        <div class="v13-card${isRet ? ' ret' : ''}${topChkBarHtml ? ' has-chk' : ''}" role="button" tabindex="0" style="--dc:${isRet ? '#F97316' : (d.color || '#2563EB')}" onclick="window.__tsOpenDay(${d.day})">
           ${topChkBarHtml}
           <div class="v13-c-top">
             <div class="v13-c-top-l">
