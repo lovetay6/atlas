@@ -893,7 +893,7 @@ button.ts-kpi-tile:hover{border-color:#2563EB;background:#EFF6FF;transform:trans
   .route-card{left:8px!important;right:8px!important;bottom:8px;max-height:48dvh;overflow-y:auto;padding:10px 12px;border-radius:18px}
 }
 </style>
-<link rel="stylesheet" href="./atlas-v11.css?v=17.4">
+<link rel="stylesheet" href="./atlas-v11.css?v=17.5">
 </head>
 <body>
 <div id="app">
@@ -2450,6 +2450,9 @@ button.ts-kpi-tile:hover{border-color:#2563EB;background:#EFF6FF;transform:trans
         }
         filterBar.querySelectorAll('.fb-chip[data-day]').forEach(b => b.classList.remove('active'));
         ch.classList.add('active');
+        if (window.innerWidth <= 768) {
+          try { ch.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }); } catch (_) {}
+        }
         const dVal = ch.dataset.day;
         activeRegionFilter = dVal || 'all';
         const fitPts = [];
@@ -2473,6 +2476,14 @@ button.ts-kpi-tile:hover{border-color:#2563EB;background:#EFF6FF;transform:trans
         if (typeof declutterMacroTooltips === 'function') setTimeout(declutterMacroTooltips, 380);
       });
     });
+    if (window.innerWidth <= 768) {
+      const actRegionChip = filterBar.querySelector('.fb-chip.active');
+      if (actRegionChip) {
+        requestAnimationFrame(() => {
+          try { actRegionChip.scrollIntoView({ behavior: 'auto', inline: 'center', block: 'nearest' }); } catch (_) {}
+        });
+      }
+    }
   }
   buildFilterChips();
 
