@@ -818,10 +818,169 @@ body.v17-has-dest .leaflet-tooltip.macro-city-tip:hover{opacity:1}
   box-shadow:0 8px 20px rgba(15,23,42,.26)
 }
 
-@media (max-width: 768px) {
-  .trip-cmd-bar{width:100%;flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-  .trip-cmd-bar::-webkit-scrollbar,.ctrl-cluster::-webkit-scrollbar,.filter-bar::-webkit-scrollbar{display:none}
+/* Mobile Layer & Tools Popover Base (Hidden on Desktop, Enabled in <=768px) */
+.tcb-route,.tcb-meta{display:contents}
+.mz-btn.mob-tools-btn{display:none}
+.v17-mob-grab{
+  display:none;align-items:center;justify-content:center;
+  padding:7px 0 3px;cursor:pointer;flex-shrink:0
 }
+.v17-mob-grab span{width:38px;height:4.5px;border-radius:999px;background:#CBD5E1}
+.mob-tools-pop{
+  display:none;position:fixed;right:50px;
+  bottom:calc(clamp(212px,31dvh,286px) + 14px);
+  width:min(292px,calc(100vw - 60px));
+  z-index:1250;
+  background:rgba(255,255,255,.97);
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border:1.4px solid rgba(186,214,247,.98);
+  border-radius:18px;
+  box-shadow:0 18px 46px rgba(15,23,42,.24);
+  padding:11px 12px 12px;
+  flex-direction:column;gap:10px;
+  animation:cpPop .16s ease
+}
+body.drawer-closed .mob-tools-pop{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 44px)}
+.mtp-hd{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:13px;font-weight:900;color:#0F172A;padding-bottom:6px;border-bottom:1px solid #E2ECF8}
+.mtp-zoom{font-size:10.5px;font-weight:800;color:#1D4ED8;background:#EFF6FF;padding:2px 7px;border-radius:999px;font-variant-numeric:tabular-nums;margin-left:auto}
+.mtp-x{border:none;background:#F1F5F9;color:#475569;width:24px;height:24px;border-radius:7px;font-size:12px;font-weight:900;cursor:pointer}
+.mtp-sec{display:flex;flex-direction:column;gap:5px}
+.mtp-lbl{font-size:10.8px;font-weight:800;color:#64748B}
+.mtp-row2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.mtp-row4{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.mtp-btn{
+  border:1.2px solid #DBEAFE;background:#F8FBFF;color:#1E293B;
+  font-size:11.2px;font-weight:800;padding:7px 4px;border-radius:10px;
+  cursor:pointer;font-family:inherit;white-space:nowrap;text-align:center;transition:all .14s
+}
+.mtp-btn.active{background:linear-gradient(135deg,#2563EB,#0284C7);color:#FFF;border-color:#2563EB}
+.mtp-btn.dark{background:#0F172A;color:#E0F2FE;border-color:#1E293B}
+
+@media (max-width: 768px) {
+  /* Mobile 2-Row Glass Command Card: All 4 Fields + Enter Trip Always 100% Visible (Zero Hidden Swipe!) */
+  .top-hud{top:max(6px,env(safe-area-inset-top));left:8px;right:8px;gap:0}
+  .top-hud .ctrl-cluster{display:none}
+  .trip-cmd-bar{
+    width:100%;
+    flex-direction:column;
+    align-items:stretch;
+    gap:5px;
+    background:rgba(255,255,255,.94);
+    backdrop-filter:blur(18px);
+    -webkit-backdrop-filter:blur(18px);
+    border:1.2px solid rgba(186,214,247,.95);
+    border-radius:16px;
+    padding:6px 7px;
+    box-shadow:0 8px 24px rgba(15,23,42,.13);
+    overflow:visible
+  }
+  .tcb-route,.tcb-meta{display:flex;align-items:center;gap:5px;width:100%}
+  .tcb-route .fb-origin-wrap{flex:1;min-width:0;gap:3px}
+  .tcb-route .fb-origin-btn,.tcb-route .fb-dest-btn{
+    flex:1;min-width:0;justify-content:center;
+    overflow:hidden;text-overflow:ellipsis;
+    padding:5.5px 7px;font-size:11.8px;box-shadow:none
+  }
+  .tcb-route .fb-origin-clear{width:22px;height:22px;flex-shrink:0;box-shadow:none}
+  .tcb-route .fb-swap-btn{width:24px;height:24px;font-size:12px;flex-shrink:0;box-shadow:none}
+  .tcb-meta .fb-trip-btn{
+    min-width:0;justify-content:center;
+    overflow:hidden;text-overflow:ellipsis;
+    padding:5.5px 6px;font-size:11.2px;box-shadow:none
+  }
+  .tcb-meta #trip-time-btn{flex:1.25}
+  .tcb-meta #trip-party-btn{flex:0.78}
+  .tcb-meta .fb-chip.v17-enter-btn{
+    flex-shrink:0;padding:5.5px 10.5px;font-size:11.6px;box-shadow:0 4px 12px rgba(37,99,235,.22)
+  }
+  .tcb-meta .fb-chip.v17-enter-btn.is-locked{box-shadow:none}
+
+  /* Slim Single Region Ribbon */
+  .filter-bar{left:8px;max-width:calc(100% - 16px);gap:5px;padding-bottom:3px}
+  .filter-bar .fb-chip{padding:4.5px 10px;font-size:11.4px;box-shadow:0 4px 12px rgba(15,23,42,.09)}
+  .filter-bar::-webkit-scrollbar{display:none}
+
+  /* Mobile Floating Layer & Tools Button + Popover */
+  .mz-btn.mob-tools-btn{
+    display:flex;
+    background:linear-gradient(135deg,#0F172A,#1E3A8A);
+    color:#FFF;border-color:#60A5FA;font-size:15px
+  }
+  .mz-btn.mob-tools-btn.active{background:linear-gradient(135deg,#2563EB,#0284C7)}
+  .mob-tools-pop.open{display:flex}
+
+  /* Compact Right Rail & Scale Bar Positioned Safely Above Bottom Sheet */
+  .map-zoom-dock{
+    right:8px;
+    bottom:calc(clamp(212px,31dvh,286px) + 14px);
+    gap:5px;
+    transition:bottom .24s ease,opacity .2s ease
+  }
+  body.drawer-closed .map-zoom-dock{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 44px)}
+  body.mob-dw-expanded .map-zoom-dock{opacity:0;pointer-events:none}
+  .mz-btn{width:35px;height:35px;border-radius:11px;font-size:16px}
+  .mz-btn.sm{font-size:11px}
+  .mz-btn.cam-dock-btn{font-size:15px}
+  #map .leaflet-bottom.leaflet-right{
+    right:auto;left:8px;
+    bottom:calc(clamp(212px,31dvh,286px) + 10px);
+    transition:bottom .24s ease,opacity .2s ease
+  }
+  body.drawer-closed #map .leaflet-bottom.leaflet-right{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 52px)}
+  body.mob-dw-expanded #map .leaflet-bottom.leaflet-right{opacity:0;pointer-events:none}
+
+  /* Mobile 3-State Expandable Bottom Sheet (Travel Guide Recommendations) */
+  .v17-mob-grab{display:flex}
+  .drawer{
+    left:8px;right:8px;width:auto;top:auto;
+    bottom:max(6px,env(safe-area-inset-bottom));
+    height:clamp(212px,31dvh,286px);
+    border-radius:20px;
+    transition:transform .26s cubic-bezier(.22,1,.36,1),height .24s cubic-bezier(.22,1,.36,1)
+  }
+  .drawer.mob-expanded{height:min(64dvh,calc(100dvh - 132px))}
+  .dw-hd{padding:4px 12px 7px;cursor:pointer}
+  .v17-dw-ttl{font-size:14px}
+  .v17-dw-sub{font-size:10.8px}
+  .dw-body{padding:8px 10px 14px;gap:7px}
+  .v17-rcard{padding:8px 10px;border-radius:12px;gap:3px}
+  .v17-rcard .si-name{font-size:13px}
+  .v17-rcard .si-meta,.v17-rcard .si-food{font-size:11px}
+  .v17-dw-search{padding:6px 26px 6px 28px;font-size:12px}
+  .reopen-btn{
+    left:10px;bottom:max(10px,env(safe-area-inset-bottom));
+    padding:8.5px 14px;font-size:12.4px
+  }
+
+  /* Delicate Mobile Map Markers & Tooltips (No East-China Pileup!) */
+  .pin-wrap{width:26px;height:26px}
+  .pin-halo{inset:-4px;border-width:2px}
+  .pin-core{width:24px;height:24px;font-size:10.8px;border-width:2px}
+  .leaflet-tooltip.macro-city-tip{padding:2px 6.5px;border-radius:9px;box-shadow:0 4px 12px rgba(15,23,42,.13)}
+  .leaflet-tooltip.macro-city-tip .gt-tag{font-size:8.6px;padding:1px 4px}
+  .leaflet-tooltip.macro-city-tip .gt-nm{font-size:10.8px}
+  .leaflet-tooltip.macro-city-tip .gt-pr{display:none}
+  .leaflet-tooltip.v17-focus-tip,.leaflet-tooltip.v17-origin-tip{padding:3px 7.5px;border-radius:10px}
+  .leaflet-tooltip.v17-focus-tip .gt-nm,.leaflet-tooltip.v17-origin-tip .gt-nm{font-size:11.6px}
+  .v17-arc-pill{font-size:10.2px;padding:2.5px 8px}
+
+  /* Mobile Overview & Day Stage Polish */
+  .v16-mh-row{gap:8px}
+  .v16-mh-l{width:100%;gap:7px}
+  .v16-mh-l .v13-title{font-size:18.5px!important}
+  .v13-mh-right{width:100%;justify-content:flex-end;gap:7px}
+  .v13-menu{max-width:calc(100vw - 24px)}
+  .v12-tb-l{width:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:1px}
+  .v12-tb-l::-webkit-scrollbar{display:none}
+  .v12-dpills{flex-wrap:nowrap;flex-shrink:0}
+  .v12-tb-r{width:100%;justify-content:space-between}
+  .v12-stbtn{max-width:136px;overflow:hidden;text-overflow:ellipsis;padding:5px 8px;font-size:11.2px}
+  .v12-lfoot{gap:5px}
+  .v12-add-btn{font-size:11.2px;padding:6px 8px}
+  .v16-rst-btn{font-size:11px;padding:6px 9px}
+  .ts-toast{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 8px);font-size:11.8px;padding:8px 14px}
+}
+
 
 
 

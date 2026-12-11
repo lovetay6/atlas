@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#1D4ED8">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="stylesheet" href="./leaflet.css">
-<link rel="stylesheet" href="./atlas-v11.css?v=17.1">
+<link rel="stylesheet" href="./atlas-v11.css?v=17.2">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{width:100%;height:100%;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;background:#E8F1FA;color:#0F172A}
@@ -888,18 +888,9 @@ button.ts-kpi-tile:hover{border-color:#2563EB;background:#EFF6FF;transform:trans
 }
 
 @media (max-width: 768px) {
-  .top-hud{top:8px;left:8px;right:8px;gap:6px}
-  .brand-card{padding:8px 12px;width:100%}
-  .bc-tt{font-size:15px}
-  .ctrl-cluster{width:100%;justify-content:flex-start;overflow-x:auto;flex-wrap:nowrap;padding-bottom:2px}
-  .filter-bar{top:122px;left:8px;max-width:calc(100% - 16px);overflow-x:auto;flex-wrap:nowrap;padding-bottom:4px}
-  .drawer{left:8px;right:8px;width:auto;top:auto;bottom:8px;height:40dvh;border-radius:20px}
+  .filter-bar{overflow-x:auto;flex-wrap:nowrap}
   .drawer.collapsed{transform:translateY(calc(100% + 20px))}
-  .map-zoom-dock{bottom:calc(40dvh + 18px);right:10px}
-  body.drawer-closed .map-zoom-dock{bottom:46px}
   .pip-dock{right:10px;bottom:54px;width:272px}
-  .radar-bar{bottom:54px;padding:6px 10px;gap:7px}
-  .rb-slider{width:84px}
   .route-card{left:8px!important;right:8px!important;bottom:8px;max-height:48dvh;overflow-y:auto;padding:10px 12px;border-radius:18px}
 }
 </style>
@@ -936,14 +927,49 @@ button.ts-kpi-tile:hover{border-color:#2563EB;background:#EFF6FF;transform:trans
   <div class="filter-bar" id="filter-bar"></div>
 
   <div class="map-zoom-dock">
+    <button class="mz-btn mob-tools-btn" id="btn-mob-tools" title="地图版图、卫星图层、详细卡与 3D 工具">🗺️</button>
     <button class="mz-btn cam-dock-btn" id="btn-live-cam" title="查看当前视野的 360° 地面街景与全球公开实景摄像头（慢直播）">📹</button>
     <button class="mz-btn" id="btn-zin" title="放大">+</button>
     <button class="mz-btn" id="btn-zout" title="缩小">−</button>
     <button class="mz-btn sm" id="btn-fit" title="复位最佳视野">全图</button>
   </div>
 
+  <div class="mob-tools-pop" id="mob-tools-pop" role="dialog" aria-label="地图图层与工具">
+    <div class="mtp-hd">
+      <span>🗺️ 地图图层与工具</span>
+      <span class="mtp-zoom" id="mtp-zoom">z=4.5 · 500km</span>
+      <button class="mtp-x" id="mtp-close" title="关闭">✕</button>
+    </div>
+    <div class="mtp-sec">
+      <div class="mtp-lbl">视野版图</div>
+      <div class="mtp-row2">
+        <button class="mtp-btn" data-proxy="#btn-scope-cn">🇨🇳 中国全域</button>
+        <button class="mtp-btn" data-proxy="#btn-scope-world">🌍 世界版图</button>
+      </div>
+    </div>
+    <div class="mtp-sec">
+      <div class="mtp-lbl">底图风格</div>
+      <div class="mtp-row4">
+        <button class="mtp-btn" data-proxy='#layer-bar [data-layer="street"]'>🗺️ 街道</button>
+        <button class="mtp-btn" data-proxy='#layer-bar [data-layer="clean"]'>✨ 手账</button>
+        <button class="mtp-btn" data-proxy='#layer-bar [data-layer="sat"]'>🛰️ 卫星</button>
+        <button class="mtp-btn" data-proxy='#layer-bar [data-layer="terrain"]'>⛰️ 地形</button>
+      </div>
+    </div>
+    <div class="mtp-sec">
+      <div class="mtp-lbl">图层与快捷工具</div>
+      <div class="mtp-row2">
+        <button class="mtp-btn" data-proxy="#btn-cam-layer">📹 实景图层</button>
+        <button class="mtp-btn" data-proxy="#btn-tip-mode">🏷️ 详细卡</button>
+        <button class="mtp-btn" data-proxy="#btn-global-search">🔍 搜全球</button>
+        <button class="mtp-btn dark" data-proxy="#btn-open-3d">🌐 3D地球</button>
+      </div>
+    </div>
+  </div>
+
   <aside class="drawer" id="drawer">
-    <div class="dw-hd">
+    <div class="v17-mob-grab" id="v17-mob-grab" title="点击展开或收起推荐列表"><span></span></div>
+    <div class="dw-hd" id="dw-hd">
       <div class="v17-dw-title">
         <div class="v17-dw-ttl">✨ 旅行攻略推荐</div>
         <div class="v17-dw-sub" id="v17-dw-sub">点选目的地确定终点，配齐信息后进入行程</div>
@@ -2113,11 +2139,15 @@ button.ts-kpi-tile:hover{border-color:#2563EB;background:#EFF6FF;transform:trans
 
   function getFitPadding() {
     const isMobile = window.innerWidth <= 768;
-    const dwClosed = document.getElementById('drawer').classList.contains('collapsed');
+    const dwEl = document.getElementById('drawer');
+    const dwClosed = !dwEl || dwEl.classList.contains('collapsed');
     if (isMobile) {
-      return { paddingTopLeft: [24, 155], paddingBottomRight: [24, dwClosed ? 40 : Math.round(window.innerHeight * 0.42)] };
+      const fb = document.getElementById('filter-bar');
+      const topPad = fb ? Math.max(96, Math.round(fb.getBoundingClientRect().bottom + 18)) : 124;
+      const dwH = dwClosed ? 44 : Math.max(180, Math.round(dwEl.getBoundingClientRect().height + 16));
+      return { paddingTopLeft: [18, topPad], paddingBottomRight: [50, dwH] };
     }
-    return { paddingTopLeft: [dwClosed ? 40 : 444, 145], paddingBottomRight: [60, 50] };
+    return { paddingTopLeft: [dwClosed ? 40 : 444, 108], paddingBottomRight: [60, 50] };
   }
 
   function fitDefaultView() {
@@ -2181,6 +2211,8 @@ button.ts-kpi-tile:hover{border-color:#2563EB;background:#EFF6FF;transform:trans
     else if (z <= 20.9) label = `🔎 z=${z.toFixed(1)} · 5m`;
     else label = `🛰️ z=${z.toFixed(1)} · 2m`;
     zoomMeter.textContent = label;
+    const mtpZ = document.getElementById('mtp-zoom');
+    if (mtpZ) mtpZ.textContent = label;
 
     if ((DATA.isChinaMaster || DATA.isWorldMaster) && tipState === 0) {
       document.body.classList.toggle('world-macro-overview', Boolean(DATA.isWorldMaster && !activeCityGuide && z < 4.15));
@@ -2263,22 +2295,24 @@ button.ts-kpi-tile:hover{border-color:#2563EB;background:#EFF6FF;transform:trans
       const curHub = DATA.activeHubKey || 'none';
       const curShort = tripState.customOrigin ? tripState.customOrigin.name : (DATA.activeHubShort || (curHub !== 'none' ? curHub : ''));
       const curProv = tripState.customOrigin ? '' : (DATA.activeHubProv || '');
+      const routeGrp = [];
+      const metaGrp = [];
       const hasOrigin = isOriginConfirmed();
       const modeIcon = DATA.isWorldMaster ? '✈️' : '🚄';
       const btnTxt = hasOrigin ? `${modeIcon} ${curShort}出发 ▾` : '🚩 选出发地 ▾';
-      cmdChips.push(
+      routeGrp.push(
         `<span class="fb-origin-wrap">` +
         `<button class="fb-origin-btn${hasOrigin ? ' picked' : ' is-pending'}" id="hub-origin-btn" title="点击搜索选择出发城市（中国 34 省 3,173 市县）">${esc(btnTxt)}</button>` +
         (hasOrigin ? `<button class="fb-origin-clear" id="hub-origin-clear" title="清除出发地"><svg width="11" height="11" viewBox="0 0 14 14" fill="none"><path d="M3 3L11 11M11 3L3 11" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/></svg></button>` : '') +
         `</span>`
       );
       if (hasOrigin && tripState.dest) {
-        cmdChips.push(`<button class="fb-swap-btn" id="hub-swap-btn" title="互换出发地与终点">⇄</button>`);
+        routeGrp.push(`<button class="fb-swap-btn" id="hub-swap-btn" title="互换出发地与终点">⇄</button>`);
       }
       const dObj = tripState.dest;
       const dDispNm = activeCityGuide && tripStageLevel > 0 ? activeCityGuide.title : getDestShortDisplay(dObj);
       const destBtnTxt = dObj ? `🎯 ${dDispNm.length > 7 ? dDispNm.slice(0, 7) + '…' : dDispNm} ▾` : '🎯 选目的地 ▾';
-      cmdChips.push(
+      routeGrp.push(
         `<span class="fb-origin-wrap">` +
         `<button class="fb-dest-btn${dObj ? ' picked' : ' is-pending'}" id="hub-dest-btn" title="点击搜索或从左侧旅行攻略推荐确定终点">${esc(destBtnTxt)}</button>` +
         (dObj ? `<button class="fb-origin-clear" id="hub-dest-clear" title="清除终点"><svg width="11" height="11" viewBox="0 0 14 14" fill="none"><path d="M3 3L11 11M11 3L3 11" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/></svg></button>` : '') +
@@ -2291,8 +2325,8 @@ button.ts-kpi-tile:hover{border-color:#2563EB;background:#EFF6FF;transform:trans
       const partyPillTxt = tripConfirmState.party
         ? `👥 ${tripState.people}人${tripState.rooms}间 ▾`
         : '👥 选人数 ▾';
-      cmdChips.push(`<button class="fb-trip-btn${tripConfirmState.dates ? ' is-confirmed' : ' is-pending'}" id="trip-time-btn" title="设置出行日期与游玩天数（确定后才能进入行程）">${esc(datePillTxt)}</button>`);
-      cmdChips.push(`<button class="fb-trip-btn${tripConfirmState.party ? ' is-confirmed' : ' is-pending'}" id="trip-party-btn" title="设置同行人数与住宿房数（确定后才能进入行程）">${esc(partyPillTxt)}</button>`);
+      metaGrp.push(`<button class="fb-trip-btn${tripConfirmState.dates ? ' is-confirmed' : ' is-pending'}" id="trip-time-btn" title="设置出行日期与游玩天数（确定后才能进入行程）">${esc(datePillTxt)}</button>`);
+      metaGrp.push(`<button class="fb-trip-btn${tripConfirmState.party ? ' is-confirmed' : ' is-pending'}" id="trip-party-btn" title="设置同行人数与住宿房数（确定后才能进入行程）">${esc(partyPillTxt)}</button>`);
 
       if (tripStageLevel === 0) {
         const ready = isTripReadyToEnter();
@@ -2300,10 +2334,11 @@ button.ts-kpi-tile:hover{border-color:#2563EB;background:#EFF6FF;transform:trans
         const enterTitle = ready
           ? '已全部确定，点击进入完整行程总览与每日地图'
           : `请先确定：${miss.map(x => x.label).join('、')}`;
-        cmdChips.push(
+        metaGrp.push(
           `<button class="fb-chip v17-enter-btn ${ready ? 'is-ready' : 'is-locked'}" id="fb-reopen-trip" aria-disabled="${ready ? 'false' : 'true'}" title="${esc(enterTitle)}">${ready ? '📋 进入行程 →' : '🔒 进入行程'}</button>`
         );
       }
+      cmdChips.push(`<div class="tcb-route">${routeGrp.join('')}</div><div class="tcb-meta">${metaGrp.join('')}</div>`);
 
       if (activeMicroMap && activeCityGuide && tripStageLevel === 0) {
         cmdChips.length = 0;
@@ -2598,16 +2633,61 @@ button.ts-kpi-tile:hover{border-color:#2563EB;background:#EFF6FF;transform:trans
   }
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && cpBackdrop && cpBackdrop.classList.contains('open')) closeCityPicker(); });
 
+  function syncMobToolsState() {
+    const pop = document.getElementById('mob-tools-pop');
+    if (!pop) return;
+    pop.querySelectorAll('.mtp-btn[data-proxy]').forEach(btn => {
+      const target = document.querySelector(btn.dataset.proxy);
+      if (!target) return;
+      const isAct = target.classList.contains('active') || target.classList.contains('feat-cam-on') || target.classList.contains('feat-on');
+      btn.classList.toggle('active', isAct);
+      if (btn.dataset.proxy === '#btn-tip-mode') btn.textContent = target.textContent.trim();
+    });
+  }
+  const btnMobTools = document.getElementById('btn-mob-tools');
+  const mobToolsPop = document.getElementById('mob-tools-pop');
+  const mtpClose = document.getElementById('mtp-close');
+  if (btnMobTools && mobToolsPop) {
+    btnMobTools.addEventListener('click', ev => {
+      ev.stopPropagation();
+      const willOpen = !mobToolsPop.classList.contains('open');
+      mobToolsPop.classList.toggle('open', willOpen);
+      btnMobTools.classList.toggle('active', willOpen);
+      if (willOpen) syncMobToolsState();
+    });
+    if (mtpClose) mtpClose.addEventListener('click', () => { mobToolsPop.classList.remove('open'); btnMobTools.classList.remove('active'); });
+    mobToolsPop.querySelectorAll('.mtp-btn[data-proxy]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = document.querySelector(btn.dataset.proxy);
+        if (target) target.click();
+        setTimeout(syncMobToolsState, 60);
+        if (btn.dataset.proxy === '#btn-global-search' || btn.dataset.proxy === '#btn-open-3d') {
+          mobToolsPop.classList.remove('open');
+          btnMobTools.classList.remove('active');
+        }
+      });
+    });
+    document.addEventListener('click', ev => {
+      if (mobToolsPop.classList.contains('open') && !mobToolsPop.contains(ev.target) && ev.target !== btnMobTools) {
+        mobToolsPop.classList.remove('open');
+        btnMobTools.classList.remove('active');
+      }
+    });
+  }
+
   function syncHudLayout() {
     const topEl = document.querySelector('.top-hud');
     if (!topEl || !filterBar) return;
-    const fbTop = Math.round(topEl.getBoundingClientRect().bottom + 8);
+    const isMob = window.innerWidth <= 768;
+    const fbTop = Math.round(topEl.getBoundingClientRect().bottom + (isMob ? 6 : 8));
     filterBar.style.top = fbTop + 'px';
     const dw = document.getElementById('drawer');
     if (dw) {
-      if (window.innerWidth > 768) {
+      if (!isMob) {
         const dwTop = Math.round(filterBar.getBoundingClientRect().bottom + 10);
         dw.style.top = dwTop + 'px';
+        dw.classList.remove('mob-expanded');
+        document.body.classList.remove('mob-dw-expanded');
       } else {
         dw.style.top = 'auto';
       }
@@ -3112,16 +3192,37 @@ button.ts-kpi-tile:hover{border-color:#2563EB;background:#EFF6FF;transform:trans
   const openBtn = document.getElementById('btn-open-dw');
   function closeDrawer() {
     drawer.classList.add('collapsed');
+    drawer.classList.remove('mob-expanded');
     document.body.classList.add('drawer-closed');
+    document.body.classList.remove('mob-dw-expanded');
     openBtn.classList.add('show');
+    if (typeof declutterMacroTooltips === 'function') setTimeout(declutterMacroTooltips, 260);
   }
   function openDrawer() {
     drawer.classList.remove('collapsed');
     document.body.classList.remove('drawer-closed');
     openBtn.classList.remove('show');
+    if (typeof declutterMacroTooltips === 'function') setTimeout(declutterMacroTooltips, 260);
+  }
+  function toggleMobDrawerExpand() {
+    if (window.innerWidth > 768) return;
+    const exp = !drawer.classList.contains('mob-expanded');
+    drawer.classList.toggle('mob-expanded', exp);
+    document.body.classList.toggle('mob-dw-expanded', exp);
+    if (typeof declutterMacroTooltips === 'function') setTimeout(declutterMacroTooltips, 260);
   }
   document.getElementById('btn-close-dw').addEventListener('click', closeDrawer);
   openBtn.addEventListener('click', openDrawer);
+  const mobGrab = document.getElementById('v17-mob-grab');
+  if (mobGrab) mobGrab.addEventListener('click', toggleMobDrawerExpand);
+  const dwHdEl = document.getElementById('dw-hd');
+  if (dwHdEl) {
+    dwHdEl.addEventListener('click', ev => {
+      if (window.innerWidth > 768) return;
+      if (ev.target.closest('#btn-close-dw')) return;
+      toggleMobDrawerExpand();
+    });
+  }
 
   const dwBody = document.getElementById('dw-body');
   function setActiveDrawerTab(tabKey) {
@@ -3742,6 +3843,12 @@ button.ts-kpi-tile:hover{border-color:#2563EB;background:#EFF6FF;transform:trans
         const rInp = document.getElementById('v17-dw-search');
         const rClr = document.getElementById('v17-dw-sclear');
         if (rInp) {
+          rInp.addEventListener('focus', () => {
+            if (window.innerWidth <= 768 && drawer && !drawer.classList.contains('mob-expanded')) {
+              drawer.classList.add('mob-expanded');
+              document.body.classList.add('mob-dw-expanded');
+            }
+          });
           rInp.addEventListener('input', () => {
             dwRecSearchKw = rInp.value;
             const pos = rInp.selectionStart || rInp.value.length;
@@ -4961,8 +5068,32 @@ button.ts-kpi-tile:hover{border-color:#2563EB;background:#EFF6FF;transform:trans
   function declutterMacroTooltips() {
     if (tripStageLevel > 0 || activeMicroMap || (!DATA.isChinaMaster && !DATA.isWorldMaster)) return;
     if (!macroRegistry.length) return;
+    const isMob = window.innerWidth <= 768;
     const placed = [];
-    const padX = 4, padY = 3;
+    const padX = isMob ? 8 : 4;
+    const padY = isMob ? 6 : 3;
+    // Reserve priority focus boxes (origin/dest focus pins, arc distance pill, zoom dock) so background city labels never collide!
+    const pushReserved = (sel, ex) => {
+      document.querySelectorAll(sel).forEach(el => {
+        const rc = el.getBoundingClientRect();
+        if (rc.width > 0 && rc.height > 0) {
+          placed.push({ l: rc.left - ex, r: rc.right + ex, t: rc.top - ex, b: rc.bottom + ex });
+        }
+      });
+    };
+    pushReserved('.v17-focus-tip, .v17-origin-tip, .v17-arc-pill', isMob ? 6 : 4);
+    if (isMob) {
+      pushReserved('.map-zoom-dock', 6);
+    }
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const fbEl = document.getElementById('filter-bar');
+    const safeTop = fbEl ? Math.round(fbEl.getBoundingClientRect().bottom + 4) : (isMob ? 110 : 88);
+    const dwEl = document.getElementById('drawer');
+    const safeBot = (isMob && dwEl && !dwEl.classList.contains('collapsed'))
+      ? Math.round(dwEl.getBoundingClientRect().top - 4)
+      : (vh - 20);
+
     const ordered = macroRegistry
       .filter(r => r.kind === 'marker' && map.hasLayer(r.marker))
       .slice()
@@ -4985,6 +5116,10 @@ button.ts-kpi-tile:hover{border-color:#2563EB;background:#EFF6FF;transform:trans
       }
       const rect = el.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
+      if (isMob && (rect.top < safeTop || rect.bottom > safeBot || rect.left < 2 || rect.right > vw - 2)) {
+        el.classList.add('tip-collide-hide');
+        return;
+      }
       const box = { l: rect.left - padX, r: rect.right + padX, t: rect.top - padY, b: rect.bottom + padY };
       const hit = placed.some(p => !(box.r < p.l || box.l > p.r || box.b < p.t || box.t > p.b));
       if (hit) el.classList.add('tip-collide-hide');
