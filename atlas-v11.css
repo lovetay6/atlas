@@ -505,6 +505,115 @@
 .v14-mini-fold[open] summary::after{content:'收起 ▴'}
 .v14-mf-body{padding:0 8px 6px;font-size:11px;color:#065F46;line-height:1.5;font-weight:600}
 
+/* ==================== v15 REAL-TRAVELER HOTELS, LOCK COLLAPSE, MULTI-TRANSPORT & ACTUAL LEDGER ==================== */
+/* Inline 3-Platform Direct Price Comparison Row (Meituan / Ctrip / Fliggy) */
+.v15-ota-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:4px}
+.v15-ota-chip{text-decoration:none;border:1px solid #E2E8F0;background:#F8FAFC;border-radius:9px;padding:5.5px 6px;display:flex;flex-direction:column;align-items:center;gap:1.5px;transition:all .14s;cursor:pointer}
+.v15-ota-chip:hover{transform:translateY(-1px);border-color:#93C5FD}
+.v15-ota-chip.mt{background:#FEFCE8;border-color:#FDE047}
+.v15-ota-chip.ct{background:#EFF6FF;border-color:#BFDBFE}
+.v15-ota-chip.fz{background:#FFF7ED;border-color:#FED7AA}
+.v15-ota-chip.low{box-shadow:0 0 0 1.5px #10B981}
+.v15-ota-plat{font-size:10.2px;font-weight:800;color:#475569;display:inline-flex;align-items:center;gap:3px}
+.v15-ota-p{font-size:12.8px;font-weight:900;color:#0F172A;font-variant-numeric:tabular-nums}
+.v15-low-tag{font-size:9px;font-weight:900;background:#059669;color:#FFF;padding:0.5px 4px;border-radius:4px}
+
+/* Real-Traveler Hotel Cards Grid */
+.v15-zone-pills{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.v15-zpill{border:1px solid #DCE5F2;background:#F8FAFC;color:#475569;font-size:12px;font-weight:800;padding:5.5px 12px;border-radius:999px;cursor:pointer;font-family:inherit;transition:all .14s}
+.v15-zpill:hover{border-color:#93C5FD;color:#1D4ED8;background:#EFF6FF}
+.v15-zpill.active{background:#0F172A;color:#FFF;border-color:#0F172A}
+
+.v15-hgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.v15-hcard{border:1.2px solid #E2E8F0;background:#FFFFFF;border-radius:16px;padding:15px 15px 13px;display:flex;flex-direction:column;gap:8px;transition:all .16s}
+.v15-hcard:hover{border-color:#93C5FD;box-shadow:0 10px 24px rgba(37,99,235,.08)}
+.v15-hcard.picked{border-color:#4F46E5;background:linear-gradient(180deg,#F5F3FF 0%,#FFFFFF 40%);box-shadow:0 8px 22px rgba(79,70,229,.12)}
+.v15-hc-top{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.v15-hc-badge{font-size:10.5px;font-weight:800;color:#4F46E5;background:#EEF2FF;padding:2px 8px;border-radius:999px}
+.v15-hc-zone{font-size:10.8px;font-weight:700;color:#64748B}
+.v15-hc-nm{font-size:14.2px;font-weight:900;color:#0F172A;line-height:1.35}
+.v15-hc-dist{font-size:11.6px;font-weight:700;color:#475569}
+.v15-hc-tip{font-size:11.8px;color:#334155;background:#F8FAFC;border-left:2.5px solid #93C5FD;padding:6px 9px;border-radius:0 8px 8px 0;line-height:1.5;font-weight:600}
+.v15-hc-foot{margin-top:auto;padding-top:6px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.v15-pick-btn{width:100%;border:none;background:#0F172A;color:#FFF;font-size:12.4px;font-weight:800;padding:8px 12px;border-radius:10px;cursor:pointer;font-family:inherit;transition:background .14s}
+.v15-pick-btn:hover{background:#4F46E5}
+.v15-pick-btn.picked{background:#059669}
+
+/* Confirmed / Locked Hotel Card (Hides List Below Until Clicked to Uncheck!) */
+.v15-locked-card{border:1.6px solid #4F46E5;background:linear-gradient(135deg,#F5F3FF 0%,#FFFFFF 55%);border-radius:18px;padding:18px 20px;display:flex;flex-direction:column;gap:12px;cursor:pointer;transition:all .16s;box-shadow:0 10px 26px rgba(79,70,229,.10)}
+.v15-locked-card:hover{border-color:#6366F1;box-shadow:0 12px 30px rgba(79,70,229,.15)}
+.v15-lk-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.v15-lk-badge{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:900;color:#059669;background:#ECFDF5;border:1px solid #A7F3D0;padding:3px 10px;border-radius:999px}
+.v15-lk-unlock{border:1px solid #CBD5E1;background:#FFFFFF;color:#475569;font-size:12px;font-weight:800;padding:6px 12px;border-radius:999px;cursor:pointer;font-family:inherit;white-space:nowrap}
+.v15-lk-unlock:hover{border-color:#EF4444;color:#DC2626;background:#FEF2F2}
+.v15-lk-hint{font-size:11.8px;color:#64748B;font-weight:600}
+
+/* Multi-Night Bar in Prep & Inline Night Hotel Selector on Overview Day Card */
+.v15-night-tabs{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.v15-ntab{border:1.2px solid #DCE5F2;background:#F8FAFC;color:#334155;font-size:12px;font-weight:800;padding:6px 12px;border-radius:10px;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:5px}
+.v15-ntab.active{background:#4F46E5;color:#FFF;border-color:#4F46E5}
+.v15-ov-hotel{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;border-radius:10px;background:#F5F3FF;border:1px solid #DDD6FE;font-size:12px;font-weight:700;color:#4C1D95;transition:all .14s;cursor:pointer}
+.v15-ov-hotel:hover{background:#EDE9FE;border-color:#A78BFA}
+.v15-ov-hbtn{font-size:11.2px;font-weight:900;color:#4F46E5;background:#FFFFFF;border:1px solid #C4B5FD;padding:2.5px 8px;border-radius:7px;white-space:nowrap;flex-shrink:0}
+.v15-nh-sync{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 13px;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:12px;font-size:12.4px;font-weight:800;color:#1E3A8A;cursor:pointer}
+.v15-nh-sync input{width:16px;height:16px;accent-color:#2563EB;cursor:pointer}
+
+/* Multi-Mode Transport Selector (HSR / Flight / Drive / Taxi) */
+.v15-mode-pills{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.v15-mpill{border:1.2px solid #DCE5F2;background:#F8FAFC;color:#334155;font-size:12.4px;font-weight:800;padding:8px 14px;border-radius:12px;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:6px;transition:all .15s}
+.v15-mpill:hover{border-color:#93C5FD;background:#EFF6FF;color:#1D4ED8}
+.v15-mpill.active{background:#0F172A;color:#FFF;border-color:#0F172A;box-shadow:0 4px 12px rgba(15,23,42,.15)}
+.v15-mpill small{font-size:11px;opacity:.82;font-weight:700}
+.v15-road-banner{background:#F8FAFC;border:1px solid #E2E8F0;border-radius:14px;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.v15-road-stats{display:flex;gap:18px;flex-wrap:wrap}
+.v15-rs-item{display:flex;flex-direction:column;gap:2px}
+.v15-rs-k{font-size:11px;font-weight:700;color:#64748B}
+.v15-rs-v{font-size:15px;font-weight:900;color:#0F172A;font-variant-numeric:tabular-nums}
+
+/* Independent Side-by-Side Bento Cards for Prep Tab 3 (No Dropdowns!) */
+.v15-prep-bento2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.v15-subcard{background:#F8FAFC;border:1px solid #E2E8F0;border-radius:16px;padding:16px 18px;display:flex;flex-direction:column;gap:11px}
+.v15-subcard-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;font-weight:900;color:#0F172A}
+
+/* Planned vs Actual Comparison Ledger (Tab 4 — Non-Clickable Day Cards!) */
+.v15-bg-top3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.v15-bg-kpi{background:#F8FAFC;border:1px solid #E2E8F0;border-radius:15px;padding:14px 16px;display:flex;flex-direction:column;gap:4px}
+.v15-bg-kpi.actual{background:#EFF6FF;border-color:#BFDBFE}
+.v15-bg-kpi.save{background:#ECFDF5;border-color:#A7F3D0}
+.v15-bg-kpi.over{background:#FEF2F2;border-color:#FECACA}
+.v15-bg-k{font-size:11.8px;font-weight:800;color:#64748B}
+.v15-bg-v{font-size:21px;font-weight:900;color:#0F172A;font-variant-numeric:tabular-nums;line-height:1.2}
+.v15-bg-kpi.save .v15-bg-v{color:#059669}
+.v15-bg-kpi.over .v15-bg-v{color:#DC2626}
+.v15-bg-s{font-size:11.6px;font-weight:700;color:#64748B}
+
+.v15-cmp-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.v15-cmp-card{background:#FFFFFF;border:1px solid #E2E8F0;border-top:3px solid var(--cc,#2563EB);border-radius:14px;padding:12px 12px 11px;display:flex;flex-direction:column;gap:8px}
+.v15-cmp-nm{font-size:12.6px;font-weight:900;color:#0F172A}
+.v15-cmp-plan{font-size:12px;font-weight:700;color:#64748B;display:flex;justify-content:space-between;align-items:baseline}
+.v15-cmp-plan b{font-size:14.5px;color:#0F172A;font-variant-numeric:tabular-nums}
+.v15-act-row{display:flex;align-items:center;gap:4px;background:#F8FAFC;border:1.2px solid #CBD5E1;border-radius:9px;padding:4px 7px}
+.v15-act-row:focus-within{border-color:#2563EB;background:#FFF;box-shadow:0 0 0 3px rgba(37,99,235,.10)}
+.v15-act-row span{font-size:11.5px;font-weight:800;color:#64748B}
+.v15-act-inp{width:100%;min-width:0;border:none;background:transparent;font-size:13.5px;font-weight:900;color:#0F172A;outline:none;font-family:inherit;font-variant-numeric:tabular-nums}
+.v15-diff-tag{font-size:11px;font-weight:800;padding:2px 7px;border-radius:999px;align-self:flex-start}
+.v15-diff-tag.save{background:#ECFDF5;color:#047857}
+.v15-diff-tag.over{background:#FEF2F2;color:#DC2626}
+.v15-diff-tag.even{background:#F1F5F9;color:#64748B}
+
+.v15-day-cost-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.v15-day-cost{background:#F8FAFC;border:1px solid #E2E8F0;border-radius:14px;padding:13px 15px;display:flex;flex-direction:column;gap:8px;cursor:default}
+.v15-dc-hd{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.v15-dc-ttl{font-size:12.6px;font-weight:900;color:#0F172A}
+.v15-dc-sub{font-size:11.2px;font-weight:600;color:#64748B}
+.v15-dc-nums{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:center}
+
+@media (max-width: 960px) {
+  .v15-hgrid,.v15-prep-bento2,.v15-bg-top3{grid-template-columns:1fr}
+  .v15-cmp-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+
 
 
 

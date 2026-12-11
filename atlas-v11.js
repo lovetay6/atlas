@@ -472,6 +472,35 @@
     const cur = isRainModeOn(cityKey, dayIdx);
     return setRainMode(cityKey, dayIdx, !cur);
   }
+  function isHotelLocked(cityKey, nightKey) {
+    return Boolean(editsState.hotelLocked && editsState.hotelLocked[cityKey] && editsState.hotelLocked[cityKey][String(nightKey || 'all')]);
+  }
+  function setHotelLocked(cityKey, nightKey, locked) {
+    if (!editsState.hotelLocked) editsState.hotelLocked = {};
+    if (!editsState.hotelLocked[cityKey]) editsState.hotelLocked[cityKey] = {};
+    if (locked) editsState.hotelLocked[cityKey][String(nightKey || 'all')] = true;
+    else delete editsState.hotelLocked[cityKey][String(nightKey || 'all')];
+    persistEdits();
+    return Boolean(locked);
+  }
+  function getActualBudget(tripKey) {
+    return (editsState.actualBudget && editsState.actualBudget[tripKey]) || {};
+  }
+  function setActualBudgetItem(tripKey, fieldKey, val) {
+    if (!editsState.actualBudget) editsState.actualBudget = {};
+    if (!editsState.actualBudget[tripKey]) editsState.actualBudget[tripKey] = {};
+    if (val === '' || val === null || val === undefined || isNaN(Number(val))) {
+      delete editsState.actualBudget[tripKey][fieldKey];
+    } else {
+      editsState.actualBudget[tripKey][fieldKey] = Math.max(0, Math.round(Number(val)));
+    }
+    persistEdits();
+    return editsState.actualBudget[tripKey];
+  }
+  function clearActualBudget(tripKey) {
+    if (editsState.actualBudget) delete editsState.actualBudget[tripKey];
+    persistEdits();
+  }
   function getDayMicroChoice(cityKey, dayIdx) {
     return (editsState.dayMicro && editsState.dayMicro[cityKey] && editsState.dayMicro[cityKey][String(dayIdx)]) || null;
   }
@@ -853,6 +882,11 @@
     toggleRainMode,
     getDayMicroChoice,
     setDayMicroChoice,
+    isHotelLocked,
+    setHotelLocked,
+    getActualBudget,
+    setActualBudgetItem,
+    clearActualBudget,
     getCustomHotels,
     addCustomHotel,
     removeCustomHotel,
