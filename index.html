@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#1D4ED8">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="stylesheet" href="./leaflet.css">
-<link rel="stylesheet" href="./atlas-v11.css?v=17.0">
+<link rel="stylesheet" href="./atlas-v11.css?v=17.1">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{width:100%;height:100%;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;background:#E8F1FA;color:#0F172A}
@@ -1417,22 +1417,14 @@ button.ts-kpi-tile:hover{border-color:#2563EB;background:#EFF6FF;transform:trans
     if (fromVal && fromVal !== 'none') p.set('from', fromVal);
     const toVal = ('to' in o) ? o.to : (tripState.dest ? tripState.dest.paramStr : '');
     if (toVal) p.set('to', toVal);
-    if ('date' in o || tripConfirmState.dates) {
-      const dtVal = ('date' in o) ? o.date : tripState.startDate;
-      if (dtVal) p.set('date', dtVal);
-    }
-    if ('days' in o || tripConfirmState.dates) {
-      const dyVal = ('days' in o) ? o.days : tripState.days;
-      if (dyVal) p.set('days', String(dyVal));
-    }
-    if ('people' in o || tripConfirmState.party) {
-      const ppVal = ('people' in o) ? o.people : tripState.people;
-      if (ppVal) p.set('people', String(ppVal));
-    }
-    if ('rooms' in o || tripConfirmState.party) {
-      const rmVal = ('rooms' in o) ? o.rooms : tripState.rooms;
-      if (rmVal) p.set('rooms', String(rmVal));
-    }
+    const dtVal = ('date' in o) ? o.date : tripState.startDate;
+    const dyVal = ('days' in o) ? o.days : tripState.days;
+    const ppVal = ('people' in o) ? o.people : tripState.people;
+    const rmVal = ('rooms' in o) ? o.rooms : tripState.rooms;
+    if (('date' in o || tripConfirmState.dates) && dtVal) p.set('date', dtVal);
+    if (('days' in o || tripConfirmState.dates) && dyVal) p.set('days', String(dyVal));
+    if (('people' in o || tripConfirmState.party) && ppVal) p.set('people', String(ppVal));
+    if (('rooms' in o || tripConfirmState.party) && rmVal) p.set('rooms', String(rmVal));
     // Persist user's customized stay, transport, pace, day order & spot picks into shareable URL!
     if (toVal && typeof activeCityGuide !== 'undefined' && activeCityGuide && !('to' in o && !o.to)) {
       const ck = activeCityGuide.key;
@@ -2179,15 +2171,15 @@ button.ts-kpi-tile:hover{border-color:#2563EB;background:#EFF6FF;transform:trans
   function syncSemanticLOD() {
     const z = map.getZoom();
     let label = '';
-    if (z <= 3.8) label = `🌍 全球视野 · z=${z.toFixed(1)} (2000km)`;
-    else if (z <= 6.2) label = `🌏 全国/洲际 · z=${z.toFixed(1)} (500km)`;
-    else if (z <= 9.5) label = `🏞️ 省域/国家 · z=${z.toFixed(1)} (50km)`;
-    else if (z <= 13.8) label = `🏙️ 全城总览 · z=${z.toFixed(1)} (2km)`;
-    else if (z <= 15.8) label = `🏛️ 景区街区 · z=${z.toFixed(1)} (300m)`;
-    else if (z <= 17.5) label = `🚶 内部步道 · z=${z.toFixed(1)} (50m)`;
-    else if (z <= 19.4) label = `🏠 建筑屋顶 · z=${z.toFixed(1)} (10m超清)`;
-    else if (z <= 20.9) label = `🔎 庭院车道 · z=${z.toFixed(1)} (5m极清)`;
-    else label = `🛰️ 厘米航拍 · z=${z.toFixed(1)} (2m微距)`;
+    if (z <= 3.8) label = `🌍 z=${z.toFixed(1)} · 2000km`;
+    else if (z <= 6.2) label = `🌏 z=${z.toFixed(1)} · 500km`;
+    else if (z <= 9.5) label = `🏞️ z=${z.toFixed(1)} · 50km`;
+    else if (z <= 13.8) label = `🏙️ z=${z.toFixed(1)} · 2km`;
+    else if (z <= 15.8) label = `🏛️ z=${z.toFixed(1)} · 300m`;
+    else if (z <= 17.5) label = `🚶 z=${z.toFixed(1)} · 50m`;
+    else if (z <= 19.4) label = `🏠 z=${z.toFixed(1)} · 10m`;
+    else if (z <= 20.9) label = `🔎 z=${z.toFixed(1)} · 5m`;
+    else label = `🛰️ z=${z.toFixed(1)} · 2m`;
     zoomMeter.textContent = label;
 
     if ((DATA.isChinaMaster || DATA.isWorldMaster) && tipState === 0) {
@@ -2273,8 +2265,7 @@ button.ts-kpi-tile:hover{border-color:#2563EB;background:#EFF6FF;transform:trans
       const curProv = tripState.customOrigin ? '' : (DATA.activeHubProv || '');
       const hasOrigin = isOriginConfirmed();
       const modeIcon = DATA.isWorldMaster ? '✈️' : '🚄';
-      const provTag = (curProv && curProv !== curShort) ? `·${curProv}` : '';
-      const btnTxt = hasOrigin ? `${modeIcon} 出发：${curShort}${provTag} ▾` : '🚩 出发：选城市 ▾';
+      const btnTxt = hasOrigin ? `${modeIcon} ${curShort}出发 ▾` : '🚩 选出发地 ▾';
       cmdChips.push(
         `<span class="fb-origin-wrap">` +
         `<button class="fb-origin-btn${hasOrigin ? ' picked' : ' is-pending'}" id="hub-origin-btn" title="点击搜索选择出发城市（中国 34 省 3,173 市县）">${esc(btnTxt)}</button>` +
@@ -2286,7 +2277,7 @@ button.ts-kpi-tile:hover{border-color:#2563EB;background:#EFF6FF;transform:trans
       }
       const dObj = tripState.dest;
       const dDispNm = activeCityGuide && tripStageLevel > 0 ? activeCityGuide.title : getDestShortDisplay(dObj);
-      const destBtnTxt = dObj ? `🎯 终点：${dDispNm.length > 8 ? dDispNm.slice(0, 8) + '…' : dDispNm} ▾` : '🎯 终点：选目的地 ▾';
+      const destBtnTxt = dObj ? `🎯 ${dDispNm.length > 7 ? dDispNm.slice(0, 7) + '…' : dDispNm} ▾` : '🎯 选目的地 ▾';
       cmdChips.push(
         `<span class="fb-origin-wrap">` +
         `<button class="fb-dest-btn${dObj ? ' picked' : ' is-pending'}" id="hub-dest-btn" title="点击搜索或从左侧旅行攻略推荐确定终点">${esc(destBtnTxt)}</button>` +
@@ -2295,11 +2286,11 @@ button.ts-kpi-tile:hover{border-color:#2563EB;background:#EFF6FF;transform:trans
       );
       const endDateIso = addDaysIso(tripState.startDate, Math.max(0, tripState.days - 1));
       const datePillTxt = tripConfirmState.dates
-        ? (tripState.days > 1 ? `📅 ${fmtMd(tripState.startDate)}~${fmtMd(endDateIso)} · ${tripState.days}天 ▾` : `📅 ${fmtMd(tripState.startDate)} · 1日游 ▾`)
-        : '📅 请选日期/天数 ▾';
+        ? (tripState.days > 1 ? `📅 ${fmtMd(tripState.startDate)}~${fmtMd(endDateIso)}·${tripState.days}天 ▾` : `📅 ${fmtMd(tripState.startDate)}·1天 ▾`)
+        : '📅 选日期 ▾';
       const partyPillTxt = tripConfirmState.party
-        ? `👥 ${tripState.people}人·${tripState.rooms}间 ▾`
-        : '👥 请选人数/间数 ▾';
+        ? `👥 ${tripState.people}人${tripState.rooms}间 ▾`
+        : '👥 选人数 ▾';
       cmdChips.push(`<button class="fb-trip-btn${tripConfirmState.dates ? ' is-confirmed' : ' is-pending'}" id="trip-time-btn" title="设置出行日期与游玩天数（确定后才能进入行程）">${esc(datePillTxt)}</button>`);
       cmdChips.push(`<button class="fb-trip-btn${tripConfirmState.party ? ' is-confirmed' : ' is-pending'}" id="trip-party-btn" title="设置同行人数与住宿房数（确定后才能进入行程）">${esc(partyPillTxt)}</button>`);
 
@@ -2310,7 +2301,7 @@ button.ts-kpi-tile:hover{border-color:#2563EB;background:#EFF6FF;transform:trans
           ? '已全部确定，点击进入完整行程总览与每日地图'
           : `请先确定：${miss.map(x => x.label).join('、')}`;
         cmdChips.push(
-          `<button class="fb-chip v17-enter-btn ${ready ? 'is-ready' : 'is-locked'}" id="fb-reopen-trip" aria-disabled="${ready ? 'false' : 'true'}" title="${esc(enterTitle)}">${ready ? '📋 进入行程 →' : '🔒 进入行程 →'}</button>`
+          `<button class="fb-chip v17-enter-btn ${ready ? 'is-ready' : 'is-locked'}" id="fb-reopen-trip" aria-disabled="${ready ? 'false' : 'true'}" title="${esc(enterTitle)}">${ready ? '📋 进入行程 →' : '🔒 进入行程'}</button>`
         );
       }
 
@@ -4987,8 +4978,8 @@ button.ts-kpi-tile:hover{border-color:#2563EB;background:#EFF6FF;transform:trans
       if (!el) return;
       el.classList.remove('tip-collide-hide');
       if (el.classList.contains('tip-suppressed')) return;
-      // If a destination focus pin is shown on routeLayer, hide duplicate underlying macro tooltip for the exact same city
-      if (tripState.dest && isMarkerSelectedDest(r.data)) {
+      // If a destination focus pin is shown on routeLayer, hide duplicate underlying macro tooltips for the exact same origin/dest city
+      if (tripState.dest && (isMarkerSelectedDest(r.data) || (r.isHotel && isOriginConfirmed()))) {
         el.classList.add('tip-collide-hide');
         return;
       }
@@ -9084,7 +9075,7 @@ button.ts-kpi-tile:hover{border-color:#2563EB;background:#EFF6FF;transform:trans
         L.marker(midPt, {
           interactive: false,
           zIndexOffset: 800,
-          icon: L.divIcon({ className: '', iconSize: [0, 0], html: `<div class="v17-arc-pill" style="transform:translate(-50%,-50%)">${esc(modeTxt)}</div>` })
+          icon: L.divIcon({ className: 'v17-arc-icon', iconSize: null, html: `<div class="v17-arc-pill">${esc(modeTxt)}</div>` })
         }).addTo(routeLayer);
       }
       if (shouldFit) {

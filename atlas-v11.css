@@ -686,8 +686,11 @@
 }
 
 /* ==================== v17 CLEAN HOMEPAGE COMMAND BAR, TRAVEL GUIDE RECS & STRICT ENTRY GATE ==================== */
-.trip-cmd-bar{pointer-events:auto;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
-.top-hud .ctrl-cluster{margin-left:auto}
+.trip-cmd-bar{pointer-events:auto;display:flex;flex-wrap:wrap;align-items:center;gap:5px}
+.trip-cmd-bar .fb-origin-btn,.trip-cmd-bar .fb-dest-btn,.trip-cmd-bar .fb-trip-btn{padding:5.5px 10px;font-size:11.6px}
+.top-hud .ctrl-cluster{margin-left:auto;gap:5px}
+.top-hud .gp-btn{font-size:11.1px;padding:5px 7.5px}
+.top-hud .zoom-meter{font-size:10.9px;padding:5.5px 9.5px}
 .fb-origin-btn.is-pending,.fb-dest-btn.is-pending,.fb-trip-btn.is-pending{
   border:1.5px dashed #F59E0B;
   background:linear-gradient(135deg,#FFFBEB 0%,#FFFFFF 100%);
@@ -799,13 +802,17 @@ body.v17-has-dest .leaflet-tooltip.macro-city-tip:hover{opacity:1}
   box-shadow:0 10px 24px rgba(109,40,217,.22)!important;
   z-index:890!important
 }
+.v17-arc-icon{background:none!important;border:none!important;overflow:visible!important}
 .v17-arc-pill{
-  background:rgba(15,23,42,.90);
+  display:inline-block;
+  width:max-content;
+  transform:translate(-50%,-50%);
+  background:rgba(15,23,42,.92);
   color:#FFF;
   border:1.3px solid rgba(147,197,253,.72);
   border-radius:999px;
-  padding:3px 10px;
-  font-size:11px;
+  padding:3.5px 11px;
+  font-size:11.2px;
   font-weight:900;
   white-space:nowrap;
   box-shadow:0 8px 20px rgba(15,23,42,.26)
