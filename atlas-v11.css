@@ -940,20 +940,23 @@ body.drawer-closed .mob-tools-pop{bottom:calc(max(12px,env(safe-area-inset-botto
   body.drawer-closed #map .leaflet-bottom.leaflet-right{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 52px)}
   body.mob-dw-expanded #map .leaflet-bottom.leaflet-right{opacity:0;pointer-events:none}
 
-  /* Mobile 3-State Expandable Bottom Sheet (Travel Guide Recommendations) */
-  .v17-mob-grab{display:flex}
+  /* Mobile 3-State Draggable Bottom Sheet (Travel Guide Recommendations) */
+  .v17-mob-grab{display:flex;padding:9px 0 5px;touch-action:none;user-select:none}
+  .v17-mob-grab span{width:42px;height:4.5px;background:#94A3B8;opacity:.75}
   .drawer{
     left:8px;right:8px;width:auto;top:auto;
     bottom:max(6px,env(safe-area-inset-bottom));
-    height:clamp(212px,31dvh,286px);
+    height:clamp(216px,31dvh,286px);
     border-radius:20px;
-    transition:transform .26s cubic-bezier(.22,1,.36,1),height .24s cubic-bezier(.22,1,.36,1)
+    transition:transform .26s cubic-bezier(.22,1,.36,1),height .26s cubic-bezier(.22,1,.36,1)
   }
-  .drawer.mob-expanded{height:min(64dvh,calc(100dvh - 132px))}
-  .dw-hd{padding:4px 12px 7px;cursor:pointer}
+  .drawer.is-dragging{transition:none!important;user-select:none}
+  .drawer.mob-expanded{height:min(70dvh,calc(100dvh - 124px))}
+  .dw-hd{padding:2px 12px 8px;cursor:grab;touch-action:none;user-select:none}
+  .drawer.is-dragging .dw-hd{cursor:grabbing}
   .v17-dw-ttl{font-size:14px}
   .v17-dw-sub{font-size:10.8px}
-  .dw-body{padding:8px 10px 14px;gap:7px}
+  .dw-body{padding:8px 10px 14px;gap:7px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
   .v17-rcard{padding:8px 10px;border-radius:12px;gap:3px}
   .v17-rcard .si-name{font-size:13px}
   .v17-rcard .si-meta,.v17-rcard .si-food{font-size:11px}

@@ -893,7 +893,7 @@ button.ts-kpi-tile:hover{border-color:#2563EB;background:#EFF6FF;transform:trans
   .route-card{left:8px!important;right:8px!important;bottom:8px;max-height:48dvh;overflow-y:auto;padding:10px 12px;border-radius:18px}
 }
 </style>
-<link rel="stylesheet" href="./atlas-v11.css?v=17.5">
+<link rel="stylesheet" href="./atlas-v11.css?v=17.6">
 </head>
 <body>
 <div id="app">
@@ -3202,40 +3202,161 @@ button.ts-kpi-tile:hover{border-color:#2563EB;background:#EFF6FF;transform:trans
   const drawer = document.getElementById('drawer');
   const openBtn = document.getElementById('btn-open-dw');
   function closeDrawer() {
+    drawer.style.height = '';
+    drawer.classList.remove('is-dragging', 'mob-expanded');
     drawer.classList.add('collapsed');
-    drawer.classList.remove('mob-expanded');
     document.body.classList.add('drawer-closed');
     document.body.classList.remove('mob-dw-expanded');
     openBtn.classList.add('show');
     if (typeof declutterMacroTooltips === 'function') setTimeout(declutterMacroTooltips, 260);
   }
   function openDrawer() {
-    drawer.classList.remove('collapsed');
+    drawer.style.height = '';
+    drawer.classList.remove('collapsed', 'is-dragging');
     document.body.classList.remove('drawer-closed');
+    openBtn.classList.remove('show');
+    if (typeof declutterMacroTooltips === 'function') setTimeout(declutterMacroTooltips, 260);
+  }
+  function setMobDrawerExpanded(exp) {
+    if (window.innerWidth > 768) return;
+    drawer.style.height = '';
+    drawer.classList.remove('collapsed', 'is-dragging');
+    drawer.classList.toggle('mob-expanded', Boolean(exp));
+    document.body.classList.remove('drawer-closed');
+    document.body.classList.toggle('mob-dw-expanded', Boolean(exp));
     openBtn.classList.remove('show');
     if (typeof declutterMacroTooltips === 'function') setTimeout(declutterMacroTooltips, 260);
   }
   function toggleMobDrawerExpand() {
     if (window.innerWidth > 768) return;
-    const exp = !drawer.classList.contains('mob-expanded');
-    drawer.classList.toggle('mob-expanded', exp);
-    document.body.classList.toggle('mob-dw-expanded', exp);
-    if (typeof declutterMacroTooltips === 'function') setTimeout(declutterMacroTooltips, 260);
+    setMobDrawerExpanded(!drawer.classList.contains('mob-expanded'));
   }
   document.getElementById('btn-close-dw').addEventListener('click', closeDrawer);
   openBtn.addEventListener('click', openDrawer);
-  const mobGrab = document.getElementById('v17-mob-grab');
-  if (mobGrab) mobGrab.addEventListener('click', toggleMobDrawerExpand);
-  const dwHdEl = document.getElementById('dw-hd');
-  if (dwHdEl) {
-    dwHdEl.addEventListener('click', ev => {
-      if (window.innerWidth > 768) return;
-      if (ev.target.closest('#btn-close-dw')) return;
-      toggleMobDrawerExpand();
-    });
-  }
 
+  // Native 60fps Mobile Bottom-Sheet Vertical Drag (Grab Handle + Header + Pull-Down from Top of List)
+  const mobGrab = document.getElementById('v17-mob-grab');
+  const dwHdEl = document.getElementById('dw-hd');
   const dwBody = document.getElementById('dw-body');
+  (function initMobileDrawerDrag() {
+    if (!drawer) return;
+    let dragState = null; // { startY, startH, lastY, startT, moved, wasExp, fromBody, mode }
+    let lastDragEndTs = 0;
+
+    function getClientY(ev) {
+      if (ev.touches && ev.touches.length) return ev.touches[0].clientY;
+      if (ev.changedTouches && ev.changedTouches.length) return ev.changedTouches[0].clientY;
+      return ev.clientY;
+    }
+
+    function startDrag(ev, fromBody, mode) {
+      if (window.innerWidth > 768) return;
+      if (ev.target && ev.target.closest('#btn-close-dw')) return;
+      if (fromBody && dwBody && dwBody.scrollTop > 2) return;
+      const y = getClientY(ev);
+      if (typeof y !== 'number' || Number.isNaN(y)) return;
+      dragState = {
+        startY: y,
+        lastY: y,
+        startH: drawer.getBoundingClientRect().height,
+        startT: Date.now(),
+        moved: false,
+        wasExp: drawer.classList.contains('mob-expanded'),
+        fromBody: Boolean(fromBody),
+        mode: mode || 'touch'
+      };
+    }
+
+    function moveDrag(ev, mode) {
+      if (!dragState || dragState.mode !== mode) return;
+      const y = getClientY(ev);
+      if (typeof y !== 'number' || Number.isNaN(y)) return;
+      const dy = dragState.startY - y; // positive = drag up, negative = drag down
+      // Inside scrollable body: only intercept downward pull when at scrollTop === 0
+      if (dragState.fromBody && !dragState.moved) {
+        if (dy >= -8) {
+          if (dy > 6) dragState = null; // user wants to scroll list up normally
+          return;
+        }
+      }
+      if (!dragState.moved && Math.abs(dy) < 5) return;
+      dragState.moved = true;
+      dragState.lastY = y;
+      if (ev.cancelable) ev.preventDefault();
+      drawer.classList.add('is-dragging');
+      const vh = window.innerHeight;
+      const maxH = Math.max(320, Math.round(vh - 122));
+      const minH = 72;
+      const nextH = Math.max(minH, Math.min(maxH, Math.round(dragState.startH + dy)));
+      drawer.style.height = nextH + 'px';
+      document.body.classList.toggle('mob-dw-expanded', nextH > vh * 0.43);
+    }
+
+    function endDrag(ev, mode) {
+      if (!dragState || dragState.mode !== mode) return;
+      const st = dragState;
+      dragState = null;
+      if (!st.moved) return;
+      lastDragEndTs = Date.now();
+      drawer.classList.remove('is-dragging');
+      const endY = getClientY(ev);
+      const finalY = (typeof endY === 'number' && !Number.isNaN(endY)) ? endY : st.lastY;
+      const dt = Math.max(16, Date.now() - st.startT);
+      const vy = (st.startY - finalY) / dt; // px/ms (+ up, - down)
+      const curH = drawer.getBoundingClientRect().height;
+      const vh = window.innerHeight;
+      const expandThresh = vh * 0.43;
+      const closeThresh = 140;
+
+      if (vy > 0.35) {
+        setMobDrawerExpanded(true);
+      } else if (vy < -0.45) {
+        if (st.wasExp && curH > closeThresh) setMobDrawerExpanded(false);
+        else closeDrawer();
+      } else if (curH >= expandThresh) {
+        setMobDrawerExpanded(true);
+      } else if (curH <= closeThresh) {
+        closeDrawer();
+      } else {
+        setMobDrawerExpanded(false);
+      }
+    }
+
+    const bindHandle = (el, fromBody) => {
+      if (!el) return;
+      el.addEventListener('touchstart', ev => startDrag(ev, fromBody, 'touch'), { passive: true });
+      if (!fromBody) {
+        el.addEventListener('mousedown', ev => {
+          if (ev.button !== 0) return;
+          startDrag(ev, false, 'mouse');
+        });
+      }
+    };
+    bindHandle(mobGrab, false);
+    bindHandle(dwHdEl, false);
+    bindHandle(dwBody, true);
+
+    window.addEventListener('touchmove', ev => moveDrag(ev, 'touch'), { passive: false });
+    window.addEventListener('touchend', ev => endDrag(ev, 'touch'), { passive: true });
+    window.addEventListener('touchcancel', ev => endDrag(ev, 'touch'), { passive: true });
+    window.addEventListener('mousemove', ev => moveDrag(ev, 'mouse'));
+    window.addEventListener('mouseup', ev => endDrag(ev, 'mouse'));
+
+    if (mobGrab) {
+      mobGrab.addEventListener('click', () => {
+        if (Date.now() - lastDragEndTs < 350) return;
+        toggleMobDrawerExpand();
+      });
+    }
+    if (dwHdEl) {
+      dwHdEl.addEventListener('click', ev => {
+        if (window.innerWidth > 768) return;
+        if (ev.target.closest('#btn-close-dw')) return;
+        if (Date.now() - lastDragEndTs < 350) return;
+        toggleMobDrawerExpand();
+      });
+    }
+  })();
   function setActiveDrawerTab(tabKey) {
     document.querySelectorAll('.dw-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tabKey));
     renderTab(tabKey);
